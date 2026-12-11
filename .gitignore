@@ -30,6 +30,7 @@ valid_emails*.txt
 *.png
 *.jpg
 *.jpeg
+!assets/dashboard.jpg
 
 # Scratch scripts
 test_encode.py

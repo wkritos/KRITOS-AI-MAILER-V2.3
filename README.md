@@ -2,6 +2,8 @@
 
 A Flask-based web dashboard for managing and running multi-threaded SMTP email campaigns with IMAP inbox verification, proxy support, dynamic template variables, and real-time logging. Ready to clone and run locally with no login or user setup required.
 
+![KRITOS V2.3 Dashboard](assets/dashboard.jpg)
+
 ## Features
 
 - **Web Dashboard** (`templates/index.html`):
