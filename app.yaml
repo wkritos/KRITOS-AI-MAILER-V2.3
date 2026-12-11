@@ -1,0 +1,17 @@
+name: wwkritos
+app_id: da_RMMIrt4U1mQr
+owner: darbatkays
+package: .
+env:
+  PYTHONEXECUTABLE: /bin/python
+  PYTHONPATH: /app/site-packages:/cpython/lib/python3.12/site-packages:/app
+cli_args:
+- -m
+- flask
+- --app
+- /app/app
+- run
+- --host=0.0.0.0
+- --port=8080
+- --no-reload
+kind: wasmer.io/App.v0

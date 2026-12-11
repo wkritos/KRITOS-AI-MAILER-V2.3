@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+site-packages/
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+.env.*
+mailer_config.json
+cPanel.txt
+
+# Runtime data & user databases
+users.db
+users.json
+stats.json
+*.log
+
+# Proxy & target email lists
+proxies.txt
+beforecheck.txt
+free-proxy-list.txt
+valid_emails*.txt
+
+# Build artifacts & local media
+*.webc
+*.png
+*.jpg
+*.jpeg
+
+# Scratch scripts
+test_encode.py
+test_script.py
+

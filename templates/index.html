@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRITOS V2.3 - Web Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.3/cdn.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.3/tinymce.min.js" referrerpolicy="origin"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --r3v-bg: transparent;
+            --r3v-panel: rgba(17, 8, 11, 0.85);
+            --r3v-panel-2: rgba(22, 10, 14, 0.85);
+            --r3v-border: #2a1218;
+            --r3v-border-bright: #451e26;
+            --r3v-accent: #ff1744;
+            --r3v-accent-dim: #cc0e36;
+            --r3v-accent-glow: rgba(255, 23, 68, 0.18);
+            --r3v-accent-soft: rgba(255, 23, 68, 0.08);
+            --r3v-cyan: #ff5c8a;
+            --r3v-text: #c9b6ba;
+            --r3v-text-bright: #f5e6e9;
+            --r3v-text-dim: #7a5c63;
+            --r3v-danger: #ff3366;
+            --r3v-warn: #ff8a3d;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0507;
+            color: var(--r3v-text);
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .r3v-panel {
+            background: var(--r3v-panel);
+            border: 1px solid var(--r3v-border);
+            position: relative;
+        }
+        .r3v-panel::before {
+            content: '';
+            position: absolute;
+            top: -1px; left: -1px;
+            width: 12px; height: 12px;
+            border-top: 1px solid var(--r3v-accent);
+            border-left: 1px solid var(--r3v-accent);
+            pointer-events: none;
+            box-shadow: -1px -1px 8px var(--r3v-accent-glow);
+        }
+        .r3v-panel::after {
+            content: '';
+            position: absolute;
+            bottom: -1px; right: -1px;
+            width: 12px; height: 12px;
+            border-bottom: 1px solid var(--r3v-accent);
+            border-right: 1px solid var(--r3v-accent);
+            pointer-events: none;
+            box-shadow: 1px 1px 8px var(--r3v-accent-glow);
+        }
+        .r3v-header {
+            background: linear-gradient(180deg, #15080c 0%, #0a0507 100%);
+            border-bottom: 1px solid var(--r3v-border-bright);
+            box-shadow: 0 4px 24px rgba(0,0,0,0.7), inset 0 -1px 0 rgba(255,23,68,0.15), 0 0 40px rgba(255,23,68,0.05);
+        }
+        .r3v-title {
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.08em;
+            text-shadow: 0 0 10px var(--r3v-accent-glow), 0 0 20px rgba(255,23,68,0.1);
+        }
+        .r3v-nav-item {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 0.04em;
+            border-left: 2px solid transparent;
+            transition: all 0.18s ease;
+        }
+        .r3v-nav-item:hover {
+            background: linear-gradient(90deg, var(--r3v-accent-soft) 0%, transparent 100%);
+            border-left-color: var(--r3v-accent-dim);
+            color: var(--r3v-text-bright);
+        }
+        .r3v-nav-item.active {
+            background: linear-gradient(90deg, rgba(255,23,68,0.18) 0%, transparent 100%);
+            border-left-color: var(--r3v-accent);
+            color: var(--r3v-accent);
+            text-shadow: 0 0 8px var(--r3v-accent-glow);
+        }
+        /* ============================================
+           BUTTONS — animated, breathing on hover
+           ============================================ */
+        .r3v-btn {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border: 1px solid;
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+            isolation: isolate;
+        }
+        .r3v-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 0; height: 0;
+            background: radial-gradient(circle, currentColor 0%, transparent 70%);
+            opacity: 0;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s ease, height 0.5s ease, opacity 0.4s ease;
+            z-index: -1;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .r3v-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+            transition: left 0.6s ease;
+            pointer-events: none;
+        }
+        .r3v-btn:hover:not(:disabled)::before {
+            width: 250%;
+            height: 500%;
+            opacity: 0.18;
+        }
+        .r3v-btn:hover:not(:disabled)::after {
+            left: 100%;
+        }
+        .r3v-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            letter-spacing: 0.08em;
+            animation: r3vBtnPulse 1.4s ease-in-out infinite;
+        }
+        .r3v-btn:active:not(:disabled) {
+            transform: translateY(0px) scale(0.98);
+            transition: transform 0.08s ease;
+        }
+        @keyframes r3vBtnPulse {
+            0%, 100% {
+                box-shadow: 0 0 8px var(--r3v-accent-glow), 0 0 16px rgba(255,23,68,0.12), inset 0 0 8px rgba(255,23,68,0.06);
+            }
+            50% {
+                box-shadow: 0 0 18px var(--r3v-accent-glow), 0 0 32px rgba(255,23,68,0.2), inset 0 0 14px rgba(255,23,68,0.12);
+            }
+        }
+        .r3v-btn-primary {
+            background: transparent;
+            border-color: var(--r3v-accent);
+            color: var(--r3v-accent);
+            text-shadow: 0 0 6px var(--r3v-accent-glow);
+        }
+        .r3v-btn-primary:hover:not(:disabled) {
+            background: var(--r3v-accent-soft);
+            color: #ff4d6d;
+        }
+        .r3v-btn-success {
+            background: transparent;
+            border-color: #ff4d6d;
+            color: #ff4d6d;
+            text-shadow: 0 0 6px rgba(255,77,109,0.3);
+        }
+        .r3v-btn-success:hover:not(:disabled) {
+            background: rgba(255,77,109,0.1);
+            color: #ff7793;
+        }
+        .r3v-btn-success:hover:not(:disabled) {
+            animation: r3vBtnPulsePink 1.4s ease-in-out infinite;
+        }
+        @keyframes r3vBtnPulsePink {
+            0%, 100% { box-shadow: 0 0 8px rgba(255,77,109,0.18), 0 0 16px rgba(255,77,109,0.12); }
+            50% { box-shadow: 0 0 18px rgba(255,77,109,0.3), 0 0 32px rgba(255,77,109,0.2); }
+        }
+        .r3v-btn-warn {
+            background: transparent;
+            border-color: var(--r3v-warn);
+            color: var(--r3v-warn);
+            text-shadow: 0 0 6px rgba(255,138,61,0.3);
+        }
+        .r3v-btn-warn:hover:not(:disabled) {
+            background: rgba(255,138,61,0.1);
+            color: #ffa866;
+        }
+        .r3v-btn-warn:hover:not(:disabled) {
+            animation: r3vBtnPulseWarn 1.4s ease-in-out infinite;
+        }
+        @keyframes r3vBtnPulseWarn {
+            0%, 100% { box-shadow: 0 0 8px rgba(255,138,61,0.18), 0 0 16px rgba(255,138,61,0.12); }
+            50% { box-shadow: 0 0 18px rgba(255,138,61,0.3), 0 0 32px rgba(255,138,61,0.2); }
+        }
+        .r3v-btn-danger {
+            background: transparent;
+            border-color: var(--r3v-danger);
+            color: var(--r3v-danger);
+            text-shadow: 0 0 6px rgba(255,51,102,0.35);
+        }
+        .r3v-btn-danger:hover:not(:disabled) {
+            background: rgba(255,51,102,0.12);
+            color: #ff7799;
+        }
+        .r3v-btn-danger:hover:not(:disabled) {
+            animation: r3vBtnPulseDanger 1.4s ease-in-out infinite;
+        }
+        @keyframes r3vBtnPulseDanger {
+            0%, 100% { box-shadow: 0 0 8px rgba(255,51,102,0.2), 0 0 16px rgba(255,51,102,0.15); }
+            50% { box-shadow: 0 0 20px rgba(255,51,102,0.35), 0 0 36px rgba(255,51,102,0.22); }
+        }
+        .r3v-btn-muted {
+            background: transparent;
+            border-color: var(--r3v-border-bright);
+            color: var(--r3v-text-dim);
+        }
+        .r3v-btn-muted:hover:not(:disabled) {
+            background: rgba(255,255,255,0.03);
+            color: var(--r3v-text);
+            border-color: var(--r3v-accent-dim);
+        }
+        .r3v-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        /* ============================================ */
+        .r3v-input {
+            background: #070305;
+            border: 1px solid var(--r3v-border);
+            color: var(--r3v-text-bright);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            transition: all 0.18s ease;
+        }
+        .r3v-input:focus {
+            outline: none;
+            border-color: var(--r3v-accent-dim);
+            box-shadow: 0 0 0 2px var(--r3v-accent-glow), inset 0 0 10px rgba(255,23,68,0.06), 0 0 20px rgba(255,23,68,0.08);
+        }
+        .r3v-input::placeholder { color: #3a2028; }
+        .r3v-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--r3v-text-dim);
+        }
+        .r3v-heading {
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.04em;
+            color: var(--r3v-text-bright);
+        }
+        .r3v-heading::before {
+            content: '> ';
+            color: var(--r3v-accent);
+            text-shadow: 0 0 8px var(--r3v-accent-glow);
+        }
+        .r3v-stat-card {
+            background: linear-gradient(135deg, var(--r3v-panel) 0%, var(--r3v-panel-2) 100%);
+            border: 1px solid var(--r3v-border);
+            position: relative;
+            overflow: hidden;
+        }
+        .r3v-stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 3px; height: 100%;
+            background: var(--r3v-accent);
+            box-shadow: 0 0 12px var(--r3v-accent-glow);
+        }
+        .r3v-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border: 1px solid;
+        }
+        .r3v-tag-running { color: #ff4d6d; border-color: rgba(255,77,109,0.4); background: rgba(255,77,109,0.06); text-shadow: 0 0 6px rgba(255,77,109,0.3); }
+        .r3v-tag-paused { color: var(--r3v-warn); border-color: rgba(255,138,61,0.4); background: rgba(255,138,61,0.06); }
+        .r3v-tag-idle { color: var(--r3v-text-dim); border-color: var(--r3v-border-bright); background: rgba(255,255,255,0.02); }
+        .r3v-code {
+            font-family: 'JetBrains Mono', monospace;
+            background: #070305;
+            border: 1px solid var(--r3v-border);
+            color: var(--r3v-accent);
+            padding: 1px 6px;
+            font-size: 0.75rem;
+            text-shadow: 0 0 6px var(--r3v-accent-glow);
+        }
+        .r3v-var-chip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            background: #070305;
+            border: 1px solid var(--r3v-border);
+            color: var(--r3v-cyan);
+            padding: 6px 8px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: center;
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            position: relative;
+        }
+        .r3v-var-chip:hover {
+            border-color: var(--r3v-cyan);
+            background: rgba(255,92,138,0.1);
+            box-shadow: 0 0 12px rgba(255,92,138,0.2);
+            transform: translateY(-1px);
+        }
+        .r3v-var-chip.special {
+            color: var(--r3v-accent);
+            border-color: rgba(255,23,68,0.35);
+            background: rgba(255,23,68,0.05);
+        }
+        .r3v-var-chip.special:hover {
+            border-color: var(--r3v-accent);
+            background: rgba(255,23,68,0.12);
+            box-shadow: 0 0 12px rgba(255,23,68,0.25);
+        }
+        .log-container::-webkit-scrollbar { width: 6px; }
+        .log-container::-webkit-scrollbar-track { background: #070305; }
+        .log-container::-webkit-scrollbar-thumb { background: var(--r3v-border-bright); }
+        .log-container::-webkit-scrollbar-thumb:hover { background: var(--r3v-accent-dim); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #070305; }
+        ::-webkit-scrollbar-thumb { background: var(--r3v-border-bright); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--r3v-accent-dim); }
+        .r3v-terminal {
+            background: #050203;
+            border: 1px solid var(--r3v-border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+        }
+        .r3v-progress-track {
+            background: #070305;
+            border: 1px solid var(--r3v-border);
+            height: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+        .r3v-progress-fill {
+            background: linear-gradient(90deg, var(--r3v-accent-dim) 0%, var(--r3v-accent) 50%, #ff4d6d 100%);
+            box-shadow: 0 0 14px var(--r3v-accent-glow);
+            height: 100%;
+            transition: width 0.4s ease;
+            position: relative;
+            animation: r3vProgressGlow 2s ease-in-out infinite;
+        }
+        @keyframes r3vProgressGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(255,23,68,0.3); }
+            50% { box-shadow: 0 0 22px rgba(255,23,68,0.5); }
+        }
+        .r3v-progress-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(0,0,0,0.15) 6px, rgba(0,0,0,0.15) 12px);
+        }
+        .r3v-scanline {
+            position: relative;
+        }
+        .r3v-scanline::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(255,23,68,0.04) 50%, transparent 100%);
+            pointer-events: none;
+            animation: scan 8s linear infinite;
+        }
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .r3v-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, var(--r3v-border-bright) 20%, var(--r3v-accent-dim) 50%, var(--r3v-border-bright) 80%, transparent 100%);
+        }
+        .r3v-radio {
+            accent-color: var(--r3v-accent);
+        }
+        .r3v-toggle-card {
+            background: #070305;
+            border: 1px solid var(--r3v-border);
+            transition: all 0.18s ease;
+        }
+        .r3v-toggle-card.selected {
+            background: rgba(255,23,68,0.06);
+            border-color: var(--r3v-accent);
+            box-shadow: inset 0 0 16px rgba(255,23,68,0.1), 0 0 12px rgba(255,23,68,0.08);
+        }
+        .r3v-smtp-card {
+            background: linear-gradient(135deg, var(--r3v-panel) 0%, var(--r3v-panel-2) 100%);
+            border: 1px solid var(--r3v-border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.22s ease;
+        }
+        .r3v-smtp-card:hover {
+            transform: translateY(-2px);
+        }
+        .r3v-smtp-card.working { border-color: rgba(255,77,109,0.4); }
+        .r3v-smtp-card.working:hover {
+            border-color: #ff4d6d;
+            box-shadow: 0 0 20px rgba(255,77,109,0.15), 0 8px 24px rgba(0,0,0,0.5);
+        }
+        .r3v-smtp-card.working::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 3px; height: 100%;
+            background: #ff4d6d;
+            box-shadow: 0 0 12px rgba(255,77,109,0.4);
+        }
+        .r3v-smtp-card.daily { border-color: rgba(255,138,61,0.4); }
+        .r3v-smtp-card.daily:hover {
+            border-color: var(--r3v-warn);
+            box-shadow: 0 0 20px rgba(255,138,61,0.15), 0 8px 24px rgba(0,0,0,0.5);
+        }
+        .r3v-smtp-card.daily::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 3px; height: 100%;
+            background: var(--r3v-warn);
+            box-shadow: 0 0 12px rgba(255,138,61,0.3);
+        }
+        .r3v-toast {
+            background: var(--r3v-panel);
+            border: 1px solid var(--r3v-border-bright);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.8), 0 0 24px rgba(255,23,68,0.08);
+        }
+        .r3v-modal {
+            background: var(--r3v-panel);
+            border: 1px solid var(--r3v-border-bright);
+            box-shadow: 0 24px 64px rgba(0,0,0,0.85), 0 0 48px rgba(255,23,68,0.08);
+        }
+        .r3v-frame {
+            border: 1px solid var(--r3v-border);
+            background: #fff;
+        }
+        .r3v-mobile-frame {
+            border: 12px solid #0a0507;
+            box-shadow: 0 0 48px rgba(255,23,68,0.1), 0 24px 48px rgba(0,0,0,0.7);
+        }
+        .r3v-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col" x-data="mailerApp()">
+    <canvas id="spiderweb" class="fixed inset-0 pointer-events-none z-0" style="width: 100vw; height: 100vh;"></canvas>
+
+    <!-- Header -->
+    <header class="r3v-header p-4 flex justify-between items-center z-10 relative">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 r3v-panel flex items-center justify-center r3v-title font-bold text-xl" style="color:var(--r3v-accent);">K</div>
+            <div>
+                <h1 class="text-xl font-bold r3v-title">KRITOS <span class="text-sm" style="color:var(--r3v-accent-dim);">V2.3</span></h1>
+                <p class="text-xs mono" style="color:var(--r3v-text-dim);">Bulk Mailer Pro - Web Edition</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4">
+            <span class="r3v-tag" 
+                  :class="{
+                      'r3v-tag-running': status === 'Running',
+                      'r3v-tag-paused': status === 'Paused',
+                      'r3v-tag-idle': status === 'Idle' || status === 'Finished'
+                  }" x-text="status">
+            </span>
+            <div class="flex space-x-2">
+                <button @click="startCampaign" :disabled="isRunning" class="r3v-btn r3v-btn-success px-4 py-2 flex items-center">
+                    <i class="fas fa-play mr-2"></i> Start
+                </button>
+                <button @click="pauseCampaign" :disabled="!isRunning" class="r3v-btn r3v-btn-warn px-4 py-2 flex items-center">
+                    <i class="fas fa-pause mr-2" x-show="!isPaused"></i>
+                    <i class="fas fa-play mr-2" x-show="isPaused" x-cloak></i>
+                    <span x-text="isPaused ? 'Resume' : 'Pause'"></span>
+                </button>
+                <button @click="stopCampaign" :disabled="!isRunning && !isPaused" class="r3v-btn r3v-btn-danger px-4 py-2 flex items-center">
+                    <i class="fas fa-stop mr-2"></i> Stop
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <div class="w-64 r3v-panel flex flex-col" style="border-top:none;border-bottom:none;border-left:none;">
+            <nav class="flex-1 p-3 space-y-1">
+                <a @click="activeTab = 'dashboard'" :class="{'active': activeTab === 'dashboard'}" class="r3v-nav-item cursor-pointer block px-4 py-3 flex items-center" style="color:var(--r3v-text);">
+                    <i class="fas fa-chart-pie w-6"></i> Dashboard
+                </a>
+                <a @click="activeTab = 'smtps'" :class="{'active': activeTab === 'smtps'}" class="r3v-nav-item cursor-pointer block px-4 py-3 flex items-center" style="color:var(--r3v-text);">
+                    <i class="fas fa-cogs w-6"></i> SMTP Config
+                </a>
+                <a @click="activeTab = 'smtp_vault'" :class="{'active': activeTab === 'smtp_vault'}" class="r3v-nav-item cursor-pointer block px-4 py-3 flex items-center" style="color:var(--r3v-warn);">
+                    <i class="fas fa-server w-6"></i> SMTPS
+                </a>
+                <a @click="openProxyTab" :class="{'active': activeTab === 'proxies'}" class="r3v-nav-item cursor-pointer block px-4 py-3 flex items-center" style="color:var(--r3v-cyan);">
+                    <i class="fas fa-shield-alt w-6"></i> Proxy Manager
+                </a>
+                <a @click="activeTab = 'targets'" :class="{'active': activeTab === 'targets'}" class="r3v-nav-item cursor-pointer block px-4 py-3 flex items-center" style="color:var(--r3v-text);">
+                    <i class="fas fa-users w-6"></i> Target Emails
+                </a>
+                <a @click="activeTab = 'message'" :class="{'active': activeTab === 'message'}" class="r3v-nav-item cursor-pointer block px-4 py-3 flex items-center" style="color:var(--r3v-text);">
+                    <i class="fas fa-envelope-open-text w-6"></i> HTML Message
+                </a>
+                <a @click="activeTab = 'visual'" :class="{'active': activeTab === 'visual'}" class="r3v-nav-item cursor-pointer block px-4 py-3 flex items-center" style="color:var(--r3v-text);">
+                    <i class="fas fa-paint-brush w-6"></i> Visual Editor
+                </a>
+                <a @click="activeTab = 'settings'" :class="{'active': activeTab === 'settings'}" class="r3v-nav-item cursor-pointer block px-4 py-3 flex items-center" style="color:var(--r3v-text);">
+                    <i class="fas fa-cog w-6"></i> Settings
+                </a>
+                <a @click="activeTab = 'errors'" :class="{'active': activeTab === 'errors'}" class="r3v-nav-item cursor-pointer block px-4 py-3 flex items-center" style="color:var(--r3v-danger);">
+                    <i class="fas fa-exclamation-triangle w-6"></i> Error Guide
+                </a>
+                <a @click="activeTab = 'stats24h'" :class="{'active': activeTab === 'stats24h'}" class="r3v-nav-item cursor-pointer block px-4 py-3 flex items-center" style="color:var(--r3v-accent);">
+                    <i class="fas fa-chart-line w-6"></i> 24H Stats
+                </a>
+            </nav>
+            <div class="p-4 r3v-divider"></div>
+            <div class="p-4">
+                <button @click="saveConfig" class="w-full r3v-btn r3v-btn-primary px-4 py-2 flex items-center justify-center">
+                    <i class="fas fa-save mr-2"></i> Save Config
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="flex-1 overflow-y-auto p-6 relative" style="background:var(--r3v-bg);">
+            
+            <!-- Toast Notification -->
+            <div x-show="toast.show" x-transition.opacity.duration.300ms class="absolute top-4 right-6 r3v-toast px-4 py-3 flex items-center z-50" x-cloak>
+                <div class="mr-3">
+                    <i class="fas fa-check-circle" style="color:var(--r3v-accent);" x-show="toast.type === 'success'"></i>
+                    <i class="fas fa-exclamation-circle" style="color:var(--r3v-danger);" x-show="toast.type === 'error'"></i>
+                    <i class="fas fa-info-circle" style="color:var(--r3v-cyan);" x-show="toast.type === 'info'"></i>
+                </div>
+                <div>
+                    <p class="text-sm mono" style="color:var(--r3v-text-bright);" x-text="toast.message"></p>
+                </div>
+            </div>
+
+            <!-- Link Modal -->
+            <div x-show="showLinkModal" class="fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(5,2,3,0.88);backdrop-filter:blur(4px);" x-cloak>
+                <div class="r3v-modal p-6 w-96 relative">
+                    <h3 class="text-xl font-bold r3v-heading mb-4"><i class="fas fa-link mr-2" style="color:var(--r3v-accent);"></i>Insert Link Variable</h3>
+                    <div class="mb-4">
+                        <label class="block r3v-label mb-1">Target URL</label>
+                        <input type="url" x-model="tempLinkUrl" class="w-full r3v-input px-4 py-2" placeholder="https://example.com">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block r3v-label mb-1">Link Text</label>
+                        <input type="text" x-model="tempLinkText" @keydown.enter="confirmLinkModal" class="w-full r3v-input px-4 py-2" placeholder="Click Here">
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button @click="showLinkModal = false" class="r3v-btn r3v-btn-muted px-4 py-2">Cancel</button>
+                        <button @click="confirmLinkModal" class="r3v-btn r3v-btn-primary px-4 py-2">Insert Link</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD TAB -->
+            <div x-show="activeTab === 'dashboard'" x-cloak>
+                <h2 class="text-2xl font-bold r3v-heading mb-6">Campaign Dashboard</h2>
+                
+                <div class="grid grid-cols-4 gap-4 mb-8">
+                    <div class="r3v-stat-card p-5 flex items-center">
+                        <div class="p-3 mr-4" style="background:rgba(255,92,138,0.08);border:1px solid rgba(255,92,138,0.25);">
+                            <i class="fas fa-bullseye text-xl" style="color:var(--r3v-cyan);"></i>
+                        </div>
+                        <div>
+                            <p class="r3v-label">Total Targets</p>
+                            <h3 class="text-2xl font-bold mono" style="color:var(--r3v-text-bright);" x-text="stats.total"></h3>
+                        </div>
+                    </div>
+                    <div class="r3v-stat-card p-5 flex items-center">
+                        <div class="p-3 mr-4" style="background:rgba(255,23,68,0.1);border:1px solid rgba(255,23,68,0.3);">
+                            <i class="fas fa-server text-xl" style="color:var(--r3v-accent);"></i>
+                        </div>
+                        <div>
+                            <p class="r3v-label">SMTP Servers</p>
+                            <h3 class="text-2xl font-bold mono" style="color:var(--r3v-text-bright);" x-text="stats.smtps"></h3>
+                        </div>
+                    </div>
+                    <div class="r3v-stat-card p-5 flex items-center">
+                        <div class="p-3 mr-4" style="background:rgba(255,77,109,0.1);border:1px solid rgba(255,77,109,0.3);">
+                            <i class="fas fa-paper-plane text-xl" style="color:#ff4d6d;"></i>
+                        </div>
+                        <div>
+                            <p class="r3v-label">Emails Sent</p>
+                            <h3 class="text-2xl font-bold mono" style="color:var(--r3v-text-bright);" x-text="stats.sent"></h3>
+                        </div>
+                    </div>
+                    <div class="r3v-stat-card p-5 flex items-center">
+                        <div class="p-3 mr-4" style="background:rgba(255,51,102,0.1);border:1px solid rgba(255,51,102,0.35);">
+                            <i class="fas fa-times-circle text-xl" style="color:var(--r3v-danger);"></i>
+                        </div>
+                        <div>
+                            <p class="r3v-label">Failed</p>
+                            <h3 class="text-2xl font-bold mono" style="color:var(--r3v-text-bright);" x-text="stats.failed"></h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="r3v-panel p-6 mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-lg font-semibold r3v-heading">Sending Progress</h3>
+                        <span class="text-sm font-medium mono" style="color:var(--r3v-accent);" x-text="progressPercent + '%'"></span>
+                    </div>
+                    <div class="r3v-progress-track mb-2">
+                        <div class="r3v-progress-fill" :style="`width: ${progressPercent}%`"></div>
+                    </div>
+                    <p class="text-xs mono text-right" style="color:var(--r3v-text-dim);" x-text="`${stats.sent + stats.failed} / ${stats.total} processed`"></p>
+                </div>
+
+                <!-- Logs -->
+                <div class="r3v-panel flex flex-col r3v-scanline" style="height: 400px;">
+                    <div class="p-4 flex justify-between items-center" style="border-bottom:1px solid var(--r3v-border);">
+                        <h3 class="text-lg font-semibold r3v-heading"><i class="fas fa-terminal mr-2" style="color:var(--r3v-accent);"></i> Activity Logs</h3>
+                        <button @click="clearLogs" class="r3v-btn r3v-btn-muted px-3 py-1 text-xs">Clear Logs</button>
+                    </div>
+                    <div id="log-container" class="p-4 flex-1 overflow-y-auto log-container r3v-terminal" style="border:none;">
+                        <template x-for="log in logs" :key="log.id">
+                            <div class="mb-1">
+                                <span style="color:var(--r3v-text-dim);" x-text="`[${log.time}]`"></span>
+                                <span :class="{
+                                    'text-red-400': log.tag === 'success' || log.tag === 'error',
+                                    'text-orange-400': log.tag === 'warning',
+                                    'text-pink-400': log.tag === 'highlight'
+                                }" :style="log.tag === 'info' ? 'color:var(--r3v-text)' : ''" x-text="log.msg"></span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SMTPS VAULT TAB -->
+            <div x-show="activeTab === 'smtp_vault'" x-cloak class="h-full flex flex-col">
+                <h2 class="text-2xl font-bold r3v-heading mb-6">SMTPS (Working & Daily Ended)</h2>
+                
+                <div class="flex-1 overflow-y-auto space-y-8 pr-2">
+                    
+                    <!-- WORKING SMTPS -->
+                    <div>
+                        <h3 class="text-lg font-bold mb-4 flex items-center pb-2 r3v-heading" style="color:#ff4d6d;border-bottom:1px solid var(--r3v-border-bright);">
+                            <i class="fas fa-check-circle mr-2"></i> WORKING SMTPS
+                            <span class="ml-auto r3v-tag r3v-tag-running" x-text="smtpStatuses.filter(s => s.status === 'working').length"></span>
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <template x-for="(smtp, idx) in smtpStatuses.filter(s => s.status === 'working')" :key="idx">
+                                <div class="r3v-smtp-card working p-4 flex flex-col relative group">
+                                    <div class="relative z-10 flex-1">
+                                        <div class="flex items-center mb-2">
+                                            <i class="fas fa-server mr-2 text-lg" style="color:#ff4d6d;"></i>
+                                            <span class="font-bold text-sm truncate mono" style="color:var(--r3v-text-bright);" x-text="smtp.host"></span>
+                                        </div>
+                                        <div class="text-xs mb-1 truncate mono" style="color:var(--r3v-text-dim);"><i class="fas fa-user w-4"></i> <span x-text="smtp.user"></span></div>
+                                        <div class="r3v-tag r3v-tag-running inline-block mb-3 mt-1">Status: Working</div>
+                                    </div>
+                                    <button @click="useSmtp(smtp.raw)" class="mt-2 w-full r3v-btn r3v-btn-success py-2 flex items-center justify-center relative z-10">
+                                        <i class="fas fa-check mr-2"></i> USE Smtp
+                                    </button>
+                                </div>
+                            </template>
+                            <div x-show="smtpStatuses.filter(s => s.status === 'working').length === 0" class="col-span-full text-center py-8 r3v-panel" style="color:var(--r3v-text-dim);">
+                                No Working SMTPs found.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DAILY ENDED -->
+                    <div>
+                        <h3 class="text-lg font-bold mb-4 flex items-center pb-2 r3v-heading" style="color:var(--r3v-warn);border-bottom:1px solid var(--r3v-border-bright);">
+                            <i class="fas fa-hourglass-end mr-2"></i> DAILY ENDED
+                            <span class="ml-auto r3v-tag r3v-tag-paused" x-text="smtpStatuses.filter(s => s.status === 'daily_ended').length"></span>
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <template x-for="(smtp, idx) in smtpStatuses.filter(s => s.status === 'daily_ended')" :key="idx">
+                                <div class="r3v-smtp-card daily p-4 flex flex-col relative group">
+                                    <div class="relative z-10 flex-1">
+                                        <div class="flex items-center mb-2">
+                                            <i class="fas fa-server mr-2 text-lg" style="color:var(--r3v-warn);"></i>
+                                            <span class="font-bold text-sm truncate mono" style="color:var(--r3v-text-bright);" x-text="smtp.host"></span>
+                                        </div>
+                                        <div class="text-xs mb-1 truncate mono" style="color:var(--r3v-text-dim);"><i class="fas fa-user w-4"></i> <span x-text="smtp.user"></span></div>
+                                        <div class="r3v-tag r3v-tag-paused mb-3 mt-1 line-clamp-2" :title="smtp.err">Daily Limit Reached</div>
+                                    </div>
+                                    <button @click="useSmtp(smtp.raw)" class="mt-2 w-full r3v-btn r3v-btn-warn py-2 flex items-center justify-center relative z-10">
+                                        <i class="fas fa-play mr-2"></i> USE Smtp
+                                    </button>
+                                </div>
+                            </template>
+                            <div x-show="smtpStatuses.filter(s => s.status === 'daily_ended').length === 0" class="col-span-full text-center py-8 r3v-panel" style="color:var(--r3v-text-dim);">
+                                No Daily Ended SMTPs found.
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- PROXY MANAGER TAB -->
+            <div x-show="activeTab === 'proxies'" x-cloak class="h-full flex flex-col">
+                <div class="flex flex-wrap justify-between items-start gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold r3v-heading">Proxy Manager</h2>
+                        <p class="text-sm mt-2" style="color:var(--r3v-text-dim);">
+                            Run the IMAP proxy checker and monitor its output without leaving KRITOS.
+                        </p>
+                    </div>
+                    <span class="r3v-tag"
+                          :class="{
+                              'r3v-tag-running': proxyJob.running,
+                              'r3v-tag-idle': !proxyJob.running
+                          }"
+                          x-text="proxyJob.job_status">
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
+                    <div class="xl:col-span-2 r3v-panel p-5">
+                        <h3 class="text-lg font-semibold r3v-heading mb-4">
+                            <i class="fas fa-sliders-h mr-2" style="color:var(--r3v-cyan);"></i>
+                            Check settings
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <label class="block">
+                                <span class="r3v-label">IMAP server</span>
+                                <div class="r3v-input px-3 py-2 mt-1 mono text-sm" x-text="proxyJob.server || 'Configure IMAP in Settings'"></div>
+                            </label>
+                            <label class="block">
+                                <span class="r3v-label">Max working proxies</span>
+                                <input type="number" min="1" max="100" x-model.number="proxyOptions.target" class="w-full r3v-input px-3 py-2 mt-1">
+                            </label>
+                            <label class="block">
+                                <span class="r3v-label">Threads</span>
+                                <select x-model.number="proxyOptions.threads" class="w-full r3v-input px-3 py-2 mt-1">
+                                    <option value="1">1 thread</option>
+                                    <option value="2">2 threads</option>
+                                    <option value="3">3 threads</option>
+                                    <option value="4">4 threads</option>
+                                    <option value="5">5 threads (max)</option>
+                                </select>
+                            </label>
+                        </div>
+                        <label class="flex items-start gap-3 mt-5 text-sm" style="color:var(--r3v-text);">
+                            <input type="checkbox" x-model="proxyAuthorized" class="mt-1 accent-pink-500">
+                            <span>I own or am authorized to test connectivity to this IMAP server.</span>
+                        </label>
+                        <p class="text-xs mt-3" style="color:var(--r3v-text-dim);">
+                            The checker tests the configured IMAP TLS greeting only. It does not log in or open a mailbox.
+                            Choose the thread count before starting; it applies to the next run. Maximum: 5.
+                            Source downloads are controlled by kritos_proxy.py.
+                        </p>
+                        <div class="flex gap-3 mt-5">
+                            <button @click="startProxyCheck" :disabled="proxyJob.running" class="r3v-btn r3v-btn-success px-4 py-2 flex items-center">
+                                <i class="fas fa-play mr-2"></i> Start checker
+                            </button>
+                            <button @click="stopProxyCheck" :disabled="!proxyJob.running" class="r3v-btn r3v-btn-danger px-4 py-2 flex items-center">
+                                <i class="fas fa-stop mr-2"></i> Stop checker
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="r3v-panel p-5">
+                        <h3 class="text-lg font-semibold r3v-heading mb-4">
+                            <i class="fas fa-info-circle mr-2" style="color:var(--r3v-cyan);"></i>
+                            Run status
+                        </h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between gap-3">
+                                <span style="color:var(--r3v-text-dim);">State</span>
+                                <span class="mono" style="color:var(--r3v-text-bright);" x-text="proxyJob.job_status"></span>
+                            </div>
+                            <div class="flex justify-between gap-3">
+                                <span style="color:var(--r3v-text-dim);">Exit code</span>
+                                <span class="mono" style="color:var(--r3v-text-bright);" x-text="proxyJob.exit_code === null ? '—' : proxyJob.exit_code"></span>
+                            </div>
+                            <div class="flex justify-between gap-3">
+                                <span style="color:var(--r3v-text-dim);">Output lines</span>
+                                <span class="mono" style="color:var(--r3v-text-bright);" x-text="proxyJob.logs.length"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="r3v-panel flex-1 min-h-0 flex flex-col">
+                    <div class="p-4 flex justify-between items-center" style="border-bottom:1px solid var(--r3v-border);">
+                        <h3 class="text-lg font-semibold r3v-heading">
+                            <i class="fas fa-terminal mr-2" style="color:var(--r3v-accent);"></i> Proxy checker output
+                        </h3>
+                        <button @click="refreshProxyStatus" class="r3v-btn r3v-btn-muted px-3 py-1 text-xs">
+                            <i class="fas fa-sync-alt mr-1"></i> Refresh
+                        </button>
+                    </div>
+                    <div x-ref="proxyLogContainer" class="p-4 flex-1 min-h-0 overflow-y-auto r3v-terminal mono text-xs" style="border:none;">
+                        <template x-for="line in proxyJob.logs" :key="line.id">
+                            <div class="mb-1 break-words">
+                                <span style="color:var(--r3v-text-dim);" x-text="`[${line.time}]`"></span>
+                                <span style="color:var(--r3v-text);" x-text="line.msg"></span>
+                            </div>
+                        </template>
+                        <div x-show="proxyJob.logs.length === 0" class="text-center py-8" style="color:var(--r3v-text-dim);">
+                            Start the checker to see its output here.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SMTPS TAB -->
+            <div x-show="activeTab === 'smtps'" x-cloak class="h-full flex flex-col">
+                <h2 class="text-2xl font-bold r3v-heading mb-4">SMTP Servers</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full min-h-0">
+                    <!-- Input Section -->
+                    <div class="flex flex-col h-full r3v-panel p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <p class="text-sm mono" style="color:var(--r3v-text-dim);">Format: <code class="r3v-code">host|port|user|pass</code></p>
+                            <span class="text-xs mono" style="color:var(--r3v-text-dim);" x-text="`Count: ${config.smtp_raw.split('\n').filter(e=>e.trim()).length}`"></span>
+                        </div>
+                        <textarea x-model="config.smtp_raw" class="flex-1 w-full r3v-input p-4 resize-none" placeholder="smtp.mail.com|465|user@mail.com|password"></textarea>
+                        <div class="mt-4 space-y-3">
+                            <div>
+                                <label class="block r3v-label mb-1">Test Target Email (Optional)</label>
+                                <input type="email" x-model="config.test_email" class="w-full r3v-input px-4 py-2" placeholder="admin@example.com">
+                            </div>
+                            <div>
+                                <label class="flex items-center cursor-pointer mono text-sm mb-3" style="color:var(--r3v-text);">
+                                    <input type="checkbox" x-model="config.test_use_html_message" class="w-4 h-4 r3v-radio">
+                                    <span class="ml-2">Use HTML MESSAGE as test payload</span>
+                                </label>
+                            </div>
+                            <div x-show="!config.test_use_html_message">
+                                <label class="block r3v-label mb-1">Test Message</label>
+                                <textarea x-model="config.test_message" class="w-full r3v-input px-4 py-2 resize-none h-16" placeholder="This is a test message."></textarea>
+                            </div>
+                            <div x-show="!config.test_use_html_message">
+                                <label class="block r3v-label mb-1">Message Type</label>
+                                <div class="flex space-x-4">
+                                    <label class="flex items-center cursor-pointer mono text-sm" style="color:var(--r3v-text);">
+                                        <input type="radio" x-model="config.test_is_html" :value="true" class="r3v-radio">
+                                        <span class="ml-2">HTML</span>
+                                    </label>
+                                    <label class="flex items-center cursor-pointer mono text-sm" style="color:var(--r3v-text);">
+                                        <input type="radio" x-model="config.test_is_html" :value="false" class="r3v-radio">
+                                        <span class="ml-2">Plain Text</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <button @click="testSmtps" class="w-full r3v-btn r3v-btn-primary px-6 py-2 flex justify-center items-center">
+                                <i class="fas fa-flask mr-2"></i> Test All SMTPs
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Results Section -->
+                    <div class="flex flex-col h-full r3v-panel p-4 overflow-hidden">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-lg font-semibold r3v-heading"><i class="fas fa-vial mr-2" style="color:var(--r3v-accent);"></i>Test Results</h3>
+                            <div class="space-x-2">
+                                <button @click="removeFailedSmtps" class="r3v-btn r3v-btn-danger px-2 py-1 text-xs">Remove Failed</button>
+                                <button @click="keepOnlyWorkingSmtps" class="r3v-btn r3v-btn-success px-2 py-1 text-xs">Keep Working</button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex-1 overflow-y-auto r3v-terminal p-2 space-y-2">
+                            <template x-for="(smtp, idx) in smtpStatuses" :key="idx">
+                                <div class="p-3 flex justify-between items-center transition-colors" 
+                                     :style="{
+                                         'background': smtp.status === 'working' ? 'rgba(255,77,109,0.05)' : (smtp.status === 'failed' ? 'rgba(255,51,102,0.06)' : 'var(--r3v-panel-2)'),
+                                         'border': '1px solid ' + (smtp.status === 'working' ? 'rgba(255,77,109,0.35)' : (smtp.status === 'failed' ? 'rgba(255,51,102,0.35)' : (smtp.status === 'testing' ? 'rgba(255,138,61,0.35)' : 'var(--r3v-border)')))
+                                     }">
+                                    <div class="flex-1 min-w-0 mr-4">
+                                        <div class="font-bold text-sm truncate flex items-center mono" style="color:var(--r3v-text-bright);">
+                                            <span x-text="smtp.host"></span>
+                                            <span x-show="smtp.latency" class="ml-2 r3v-tag" style="color:var(--r3v-cyan);border-color:rgba(255,92,138,0.35);background:rgba(255,92,138,0.06);" x-text="smtp.latency + 'ms'"></span>
+                                        </div>
+                                        <div class="text-xs truncate mt-0.5 mono" style="color:var(--r3v-text-dim);" x-text="smtp.user"></div>
+                                        <div x-show="smtp.err" class="text-xs mt-1.5 truncate mono" style="color:var(--r3v-danger);border-top:1px solid rgba(255,51,102,0.2);padding-top:4px;" x-text="smtp.err" :title="smtp.err"></div>
+                                    </div>
+                                    <div class="flex items-center space-x-3">
+                                        <span x-show="smtp.status === 'untested' || smtp.status === 'pending'" style="color:var(--r3v-text-dim);"><i class="fas fa-clock"></i></span>
+                                        <span x-show="smtp.status === 'testing'" class="animate-spin" style="color:var(--r3v-warn);"><i class="fas fa-spinner"></i></span>
+                                        <span x-show="smtp.status === 'working'" style="color:#ff4d6d;"><i class="fas fa-check-circle text-lg"></i></span>
+                                        <span x-show="smtp.status === 'failed'" style="color:var(--r3v-danger);"><i class="fas fa-times-circle text-lg"></i></span>
+                                        
+                                        <button x-show="smtp.status === 'working'" @click="useSmtp(smtp.raw)" class="r3v-btn r3v-btn-success text-xs px-3 py-1.5 flex items-center whitespace-nowrap">
+                                            <i class="fas fa-star mr-1.5"></i> Use
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                            <div x-show="smtpStatuses.length === 0" class="flex flex-col items-center justify-center h-full space-y-3" style="color:var(--r3v-text-dim);">
+                                <i class="fas fa-server text-4xl" style="color:var(--r3v-border-bright);"></i>
+                                <p class="text-sm mono">No SMTPs tested yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TARGETS TAB -->
+            <div x-show="activeTab === 'targets'" x-cloak class="h-full flex flex-col">
+                <h2 class="text-2xl font-bold r3v-heading mb-4">Target Emails Management</h2>
+                
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 min-h-0">
+                    
+                    <!-- 1. Emails -->
+                    <div class="r3v-panel p-4 flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-md font-bold r3v-heading" style="color:var(--r3v-text-bright);">1. Emails (Pending)</h3>
+                            <span class="r3v-code" x-text="`${config.targets_raw.split('\n').filter(e=>e.trim()).length}`"></span>
+                        </div>
+                        <textarea x-model="config.targets_raw" class="flex-1 w-full r3v-input p-3 resize-none text-xs" placeholder="target1@gmail.com&#10;target2@yahoo.com"></textarea>
+                        <div class="flex space-x-2 mt-3">
+                            <button @click="downloadTable('targets')" class="flex-1 r3v-btn r3v-btn-primary py-1 text-xs"><i class="fas fa-download mr-1"></i> Save Emails</button>
+                            <button class="flex-1 r3v-btn r3v-btn-warn py-1 text-xs opacity-50 cursor-not-allowed" disabled><i class="fas fa-reply mr-1"></i> Put in Emails</button>
+                            <button @click="config.targets_raw = ''; saveConfig();" class="flex-1 r3v-btn r3v-btn-danger py-1 text-xs"><i class="fas fa-trash mr-1"></i> Clear Table</button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Sending Right Now -->
+                    <div class="r3v-panel p-4 flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-md font-bold r3v-heading" style="color:var(--r3v-warn);">2. Sending Right Now</h3>
+                            <span class="r3v-code" x-text="sending_right_now.length"></span>
+                        </div>
+                        <textarea readonly :value="sending_right_now.join('\n')" class="flex-1 w-full r3v-input p-3 resize-none text-xs bg-black bg-opacity-50"></textarea>
+                        <div class="flex space-x-2 mt-3">
+                            <button @click="downloadTable('sending_right_now')" class="flex-1 r3v-btn r3v-btn-primary py-1 text-xs"><i class="fas fa-download mr-1"></i> Save Emails</button>
+                            <button @click="actionTable('sending_right_now', 'put_in_emails')" class="flex-1 r3v-btn r3v-btn-warn py-1 text-xs"><i class="fas fa-reply mr-1"></i> Put in Emails</button>
+                            <button @click="actionTable('sending_right_now', 'clear')" class="flex-1 r3v-btn r3v-btn-danger py-1 text-xs"><i class="fas fa-trash mr-1"></i> Clear Table</button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Email Send Errors -->
+                    <div class="r3v-panel p-4 flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-md font-bold r3v-heading" style="color:var(--r3v-danger);">3. Email Send Errors</h3>
+                            <span class="r3v-code" x-text="email_errors.length"></span>
+                        </div>
+                        <textarea readonly :value="email_errors.join('\n')" class="flex-1 w-full r3v-input p-3 resize-none text-xs bg-black bg-opacity-50"></textarea>
+                        <div class="flex space-x-2 mt-3">
+                            <button @click="downloadTable('email_errors')" class="flex-1 r3v-btn r3v-btn-primary py-1 text-xs"><i class="fas fa-download mr-1"></i> Save Emails</button>
+                            <button @click="actionTable('email_errors', 'put_in_emails')" class="flex-1 r3v-btn r3v-btn-warn py-1 text-xs"><i class="fas fa-reply mr-1"></i> Put in Emails</button>
+                            <button @click="actionTable('email_errors', 'clear')" class="flex-1 r3v-btn r3v-btn-danger py-1 text-xs"><i class="fas fa-trash mr-1"></i> Clear Table</button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Emails Sent -->
+                    <div class="r3v-panel p-4 flex flex-col">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-md font-bold r3v-heading" style="color:var(--r3v-cyan);">4. Emails Sent</h3>
+                            <span class="r3v-code" x-text="emails_sent.length"></span>
+                        </div>
+                        <textarea readonly :value="emails_sent.join('\n')" class="flex-1 w-full r3v-input p-3 resize-none text-xs bg-black bg-opacity-50"></textarea>
+                        <div class="flex space-x-2 mt-3">
+                            <button @click="downloadTable('emails_sent')" class="flex-1 r3v-btn r3v-btn-primary py-1 text-xs"><i class="fas fa-download mr-1"></i> Save Emails</button>
+                            <button @click="actionTable('emails_sent', 'put_in_emails')" class="flex-1 r3v-btn r3v-btn-warn py-1 text-xs"><i class="fas fa-reply mr-1"></i> Put in Emails</button>
+                            <button @click="actionTable('emails_sent', 'clear')" class="flex-1 r3v-btn r3v-btn-danger py-1 text-xs"><i class="fas fa-trash mr-1"></i> Clear Table</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- MESSAGE TAB -->
+            <div x-show="activeTab === 'message'" x-cloak class="h-full flex flex-col">
+                <h2 class="text-2xl font-bold r3v-heading mb-6">Email Content</h2>
+                
+                <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-0">
+                    <!-- Editor Side -->
+                    <div class="space-y-5 r3v-panel p-6 flex flex-col h-full">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block r3v-label mb-2">From Name</label>
+                                <input type="text" x-model="config.from_name" class="w-full r3v-input px-4 py-2" readonly>
+                            </div>
+                            <div>
+                                <label class="block r3v-label mb-2">Subject</label>
+                                <input type="text" x-model="config.subject" class="w-full r3v-input px-4 py-2" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Variables & Links (NEW PLACEMENT) -->
+                        <div class="r3v-panel p-4" style="border-color:rgba(255,23,68,0.25);" x-data="{ showVars: false }">
+                            <div class="flex justify-between items-center cursor-pointer" @click="showVars = !showVars">
+                                <label class="block text-sm font-bold cursor-pointer r3v-heading" style="color:var(--r3v-accent);"><i class="fas fa-magic mr-2"></i>Dynamic Variables & Links</label>
+                                <button class="r3v-btn r3v-btn-primary px-3 py-1.5 text-xs">
+                                    <span x-text="showVars ? 'Hide Variables' : 'Show Variables'"></span>
+                                    <i class="fas ml-1" :class="showVars ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="mt-4 pt-3" x-show="showVars" x-transition x-cloak style="border-top:1px solid var(--r3v-border);">
+                                <label class="block r3v-label mb-1">Target Link URL (for [KRITOS] and [button])</label>
+                                <input type="url" x-model="config.link_url" placeholder="https://example.com/offer" class="w-full r3v-input px-3 py-2 mb-3" readonly>
+                                
+                                <p class="text-xs mono mb-2" style="color:var(--r3v-text-dim);"><i class="fas fa-info-circle mr-1"></i> Click any variable to insert it into the message body.</p>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-1 pr-1" style="max-height: 180px; overflow-y: auto;">
+                                    <div class="flex items-center" title="Target Email"><code class="r3v-var-chip w-full" @click="insertAtCursor('[email]')">[email]</code></div>
+                                    <div class="flex items-center" title="Target Username"><code class="r3v-var-chip w-full" @click="insertAtCursor('[user]')">[user]</code></div>
+                                    <div class="flex items-center" title="Target Domain"><code class="r3v-var-chip w-full" @click="insertAtCursor('[domain]')">[domain]</code></div>
+                                    <div class="flex items-center" title="Current Date"><code class="r3v-var-chip w-full" @click="insertAtCursor('[date]')">[date]</code></div>
+                                    <div class="flex items-center" title="Current Time"><code class="r3v-var-chip w-full" @click="insertAtCursor('[time]')">[time]</code></div>
+                                    <div class="flex items-center" title="Current Year"><code class="r3v-var-chip w-full" @click="insertAtCursor('[year]')">[year]</code></div>
+                                    <div class="flex items-center" title="Random String"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_string]')">[random_string]</code></div>
+                                    <div class="flex items-center" title="Random Number"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_number]')">[random_number]</code></div>
+                                    <div class="flex items-center" title="Random 9 Numbers"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_9numbers]')">[random_9numbers]</code></div>
+                                    <div class="flex items-center" title="Random IP"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_ip]')">[random_ip]</code></div>
+                                    <div class="flex items-center" title="Random OS"><code class="r3v-var-chip w-full" @click="insertAtCursor('[os]')">[os]</code></div>
+                                    <div class="flex items-center" title="Random Browser"><code class="r3v-var-chip w-full" @click="insertAtCursor('[browser]')">[browser]</code></div>
+                                    <div class="flex items-center" title="Random Country"><code class="r3v-var-chip w-full" @click="insertAtCursor('[country]')">[country]</code></div>
+                                    <div class="flex items-center" title="Random Greeting"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_greeting]')">[random_greeting]</code></div>
+                                    <div class="flex items-center" title="Random Name"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_name]')">[random_name]</code></div>
+                                    <div class="flex items-center" title="Insert Link URL"><code class="r3v-var-chip special w-full" @click="showLinkModal = true">[KRITOS]</code></div>
+                                    <div class="flex items-center" title="Insert Call to Action Button"><code class="r3v-var-chip special w-full" @click="insertAtCursor('[button]')">[button]</code></div>
+                                    <div class="flex items-center md:col-span-2" title="Random Footer / Unsubscribe Text"><code class="r3v-var-chip w-full" style="color:var(--r3v-warn);border-color:rgba(255,138,61,0.35);background:rgba(255,138,61,0.05);" @click="insertAtCursor('\n<br><br>[random_footer]')">[random_footer] (Disclaimer/Unsub)</code></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block r3v-label mb-2">Body Type</label>
+                            <div class="flex space-x-4">
+                                <label class="flex items-center cursor-pointer mono text-sm" style="color:var(--r3v-text);">
+                                    <input type="radio" x-model="config.is_html" :value="true" class="r3v-radio" disabled>
+                                    <span class="ml-2">HTML</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer mono text-sm" style="color:var(--r3v-text);">
+                                    <input type="radio" x-model="config.is_html" :value="false" class="r3v-radio" disabled>
+                                    <span class="ml-2">Plain Text</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 flex flex-col min-h-0">
+                            <label class="block r3v-label mb-2">Message Body</label>
+                            <textarea x-ref="msgBody" x-model="config.html_body" class="flex-1 w-full r3v-input p-4 resize-none mb-3"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Preview Side -->
+                    <div class="r3v-panel p-6 flex flex-col h-full">
+                        
+                        <!-- SPAM SCANNER -->
+                        <div class="mb-5 r3v-panel p-4 flex flex-col">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-medium r3v-heading" style="color:var(--r3v-text);"><i class="fas fa-shield-alt mr-2" style="color:var(--r3v-accent);"></i>Spam Scanner</span>
+                                
+                                <span x-show="spamAnalysis.level === 'Safe'" class="r3v-tag r3v-tag-running flex items-center">
+                                    <i class="fas fa-check-circle mr-1"></i> Safe
+                                </span>
+                                <span x-show="spamAnalysis.level === 'Warning'" class="r3v-tag r3v-tag-paused flex items-center">
+                                    <i class="fas fa-exclamation-triangle mr-1"></i> Warning
+                                </span>
+                                <span x-show="spamAnalysis.level === 'Danger'" class="r3v-tag r3v-tag-idle flex items-center" style="color:var(--r3v-danger);border-color:rgba(255,51,102,0.45);background:rgba(255,51,102,0.08);" x-cloak>
+                                    <i class="fas fa-radiation mr-1"></i> High Risk
+                                </span>
+                            </div>
+                            
+                            <div x-show="spamAnalysis.count === 0" class="text-xs mono" style="color:#ff4d6d;">
+                                Good job! No common spam trigger words detected.
+                            </div>
+                            
+                            <div x-show="spamAnalysis.count > 0" x-cloak>
+                                <p class="text-xs mb-2 mono" style="color:var(--r3v-text-dim);">These words might flag your email as spam:</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <template x-for="(word, index) in spamAnalysis.words" :key="index">
+                                        <span class="r3v-tag" style="color:var(--r3v-danger);border-color:rgba(255,51,102,0.45);background:rgba(255,51,102,0.08);" x-text="word"></span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- LIVE PREVIEW HEADER -->
+                        <div class="flex justify-between items-center mb-4">
+                            <label class="block text-sm font-medium r3v-heading" style="color:var(--r3v-text-dim);"><i class="fas fa-eye mr-2"></i>Live Preview</label>
+                            <div class="flex r3v-panel p-1">
+                                <button @click="previewMode = 'desktop'" :class="{'selected': previewMode === 'desktop'}" class="r3v-btn px-3 py-1.5 text-xs flex items-center" :style="previewMode === 'desktop' ? 'background:rgba(255,23,68,0.12);border-color:var(--r3v-accent);color:var(--r3v-accent);' : 'background:transparent;border-color:transparent;color:var(--r3v-text-dim);'">
+                                    <i class="fas fa-desktop mr-2"></i> Desktop
+                                </button>
+                                <button @click="previewMode = 'mobile'" :class="{'selected': previewMode === 'mobile'}" class="r3v-btn px-3 py-1.5 text-xs flex items-center ml-1" :style="previewMode === 'mobile' ? 'background:rgba(255,23,68,0.12);border-color:var(--r3v-accent);color:var(--r3v-accent);' : 'background:transparent;border-color:transparent;color:var(--r3v-text-dim);'">
+                                    <i class="fas fa-mobile-alt mr-2"></i> Mobile
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- LIVE PREVIEW RENDER -->
+                        <div class="flex-1 r3v-terminal p-4 flex flex-col items-center justify-center overflow-hidden relative">
+                            <!-- Desktop Preview -->
+                            <div x-show="previewMode === 'desktop'" class="w-full h-full r3v-frame flex flex-col overflow-hidden transition-all duration-300">
+                                <div class="p-3 text-sm flex flex-col" style="background:#11080b;color:var(--r3v-text);border-bottom:1px solid var(--r3v-border);">
+                                    <div class="truncate mono"><b style="color:var(--r3v-accent);">From:</b> <span x-text="config.from_name || '...'"></span></div>
+                                    <div class="truncate mt-1 mono"><b style="color:var(--r3v-accent);">Subject:</b> <span x-text="config.subject || '...'"></span></div>
+                                </div>
+                                <iframe class="w-full flex-1 border-0" style="background:#fff;" :srcdoc="getPreviewHtml()"></iframe>
+                            </div>
+
+                            <!-- Mobile Preview -->
+                            <div x-show="previewMode === 'mobile'" class="w-[375px] h-full max-h-[750px] r3v-mobile-frame flex flex-col overflow-hidden relative transition-all duration-300" x-cloak>
+                                <div class="absolute top-0 inset-x-0 h-6 rounded-b-xl w-40 mx-auto z-10" style="background:#0a0507;"></div>
+                                <div class="pt-8 pb-3 px-4 text-xs flex flex-col" style="background:#11080b;color:var(--r3v-text);border-bottom:1px solid var(--r3v-border);">
+                                    <div class="truncate mono"><b style="color:var(--r3v-accent);">From:</b> <span x-text="config.from_name || '...'"></span></div>
+                                    <div class="truncate mt-1 mono"><b style="color:var(--r3v-accent);">Subj:</b> <span x-text="config.subject || '...'"></span></div>
+                                </div>
+                                <iframe class="w-full flex-1 border-0" style="background:#fff;" :srcdoc="getPreviewHtml()"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISUAL EDITOR TAB -->
+            <div x-show="activeTab === 'visual'" x-cloak class="h-full flex flex-col">
+                <h2 class="text-2xl font-bold r3v-heading mb-6">Visual Editor (WYSIWYG)</h2>
+                
+                <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-0">
+                    <!-- Editor Side -->
+                    <div class="space-y-5 r3v-panel p-6 flex flex-col h-full">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="block r3v-label mb-2">From Name</label>
+                                <input type="text" x-model="config.from_name" class="w-full r3v-input px-4 py-2">
+                            </div>
+                            <div>
+                                <label class="block r3v-label mb-2">Subject</label>
+                                <input type="text" x-model="config.subject" class="w-full r3v-input px-4 py-2">
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Variables & Links (NEW PLACEMENT) -->
+                        <div class="r3v-panel p-4" style="border-color:rgba(255,23,68,0.25);" x-data="{ showVars: false }">
+                            <div class="flex justify-between items-center cursor-pointer" @click="showVars = !showVars">
+                                <label class="block text-sm font-bold cursor-pointer r3v-heading" style="color:var(--r3v-accent);"><i class="fas fa-magic mr-2"></i>Dynamic Variables & Links</label>
+                                <button class="r3v-btn r3v-btn-primary px-3 py-1.5 text-xs">
+                                    <span x-text="showVars ? 'Hide Variables' : 'Show Variables'"></span>
+                                    <i class="fas ml-1" :class="showVars ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="mt-4 pt-3" x-show="showVars" x-transition x-cloak style="border-top:1px solid var(--r3v-border);">
+                                <label class="block r3v-label mb-1">Target Link URL (for [KRITOS] and [button])</label>
+                                <input type="url" x-model="config.link_url" placeholder="https://example.com/offer" class="w-full r3v-input px-3 py-2 mb-3">
+                                
+                                <p class="text-xs mono mb-2" style="color:var(--r3v-text-dim);"><i class="fas fa-info-circle mr-1"></i> Click any variable to insert it into the message body.</p>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-1 pr-1" style="max-height: 180px; overflow-y: auto;">
+                                    <div class="flex items-center" title="Target Email"><code class="r3v-var-chip w-full" @click="insertAtCursor('[email]')">[email]</code></div>
+                                    <div class="flex items-center" title="Target Username"><code class="r3v-var-chip w-full" @click="insertAtCursor('[user]')">[user]</code></div>
+                                    <div class="flex items-center" title="Target Domain"><code class="r3v-var-chip w-full" @click="insertAtCursor('[domain]')">[domain]</code></div>
+                                    <div class="flex items-center" title="Current Date"><code class="r3v-var-chip w-full" @click="insertAtCursor('[date]')">[date]</code></div>
+                                    <div class="flex items-center" title="Current Time"><code class="r3v-var-chip w-full" @click="insertAtCursor('[time]')">[time]</code></div>
+                                    <div class="flex items-center" title="Current Year"><code class="r3v-var-chip w-full" @click="insertAtCursor('[year]')">[year]</code></div>
+                                    <div class="flex items-center" title="Random String"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_string]')">[random_string]</code></div>
+                                    <div class="flex items-center" title="Random Number"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_number]')">[random_number]</code></div>
+                                    <div class="flex items-center" title="Random 9 Numbers"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_9numbers]')">[random_9numbers]</code></div>
+                                    <div class="flex items-center" title="Random IP"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_ip]')">[random_ip]</code></div>
+                                    <div class="flex items-center" title="Random OS"><code class="r3v-var-chip w-full" @click="insertAtCursor('[os]')">[os]</code></div>
+                                    <div class="flex items-center" title="Random Browser"><code class="r3v-var-chip w-full" @click="insertAtCursor('[browser]')">[browser]</code></div>
+                                    <div class="flex items-center" title="Random Country"><code class="r3v-var-chip w-full" @click="insertAtCursor('[country]')">[country]</code></div>
+                                    <div class="flex items-center" title="Random Greeting"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_greeting]')">[random_greeting]</code></div>
+                                    <div class="flex items-center" title="Random Name"><code class="r3v-var-chip w-full" @click="insertAtCursor('[random_name]')">[random_name]</code></div>
+                                    <div class="flex items-center" title="Insert Link URL"><code class="r3v-var-chip special w-full" @click="showLinkModal = true">[KRITOS]</code></div>
+                                    <div class="flex items-center" title="Insert Call to Action Button"><code class="r3v-var-chip special w-full" @click="insertAtCursor('[button]')">[button]</code></div>
+                                    <div class="flex items-center md:col-span-2" title="Random Footer / Unsubscribe Text"><code class="r3v-var-chip w-full" style="color:var(--r3v-warn);border-color:rgba(255,138,61,0.35);background:rgba(255,138,61,0.05);" @click="insertAtCursor('\n<br><br>[random_footer]')">[random_footer] (Disclaimer/Unsub)</code></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block r3v-label mb-2">Body Type</label>
+                            <div class="flex space-x-4">
+                                <label class="flex items-center cursor-pointer mono text-sm" style="color:var(--r3v-text);">
+                                    <input type="radio" x-model="config.is_html" :value="true" class="r3v-radio">
+                                    <span class="ml-2">HTML</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer mono text-sm" style="color:var(--r3v-text);">
+                                    <input type="radio" x-model="config.is_html" :value="false" class="r3v-radio">
+                                    <span class="ml-2">Plain Text</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 flex flex-col min-h-0">
+                            <label class="block r3v-label mb-2">Message Body</label>
+                            <textarea x-ref="msgBodyVisual" x-model="config.html_body" class="flex-1 w-full r3v-input p-4 resize-none mb-3"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Preview Side -->
+                    <div class="r3v-panel p-6 flex flex-col h-full">
+                        
+                        <!-- SPAM SCANNER -->
+                        <div class="mb-5 r3v-panel p-4 flex flex-col">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-medium r3v-heading" style="color:var(--r3v-text);"><i class="fas fa-shield-alt mr-2" style="color:var(--r3v-accent);"></i>Spam Scanner</span>
+                                
+                                <span x-show="spamAnalysis.level === 'Safe'" class="r3v-tag r3v-tag-running flex items-center">
+                                    <i class="fas fa-check-circle mr-1"></i> Safe
+                                </span>
+                                <span x-show="spamAnalysis.level === 'Warning'" class="r3v-tag r3v-tag-paused flex items-center">
+                                    <i class="fas fa-exclamation-triangle mr-1"></i> Warning
+                                </span>
+                                <span x-show="spamAnalysis.level === 'Danger'" class="r3v-tag r3v-tag-idle flex items-center" style="color:var(--r3v-danger);border-color:rgba(255,51,102,0.45);background:rgba(255,51,102,0.08);" x-cloak>
+                                    <i class="fas fa-radiation mr-1"></i> High Risk
+                                </span>
+                            </div>
+                            
+                            <div x-show="spamAnalysis.count === 0" class="text-xs mono" style="color:#ff4d6d;">
+                                Good job! No common spam trigger words detected.
+                            </div>
+                            
+                            <div x-show="spamAnalysis.count > 0" x-cloak>
+                                <p class="text-xs mb-2 mono" style="color:var(--r3v-text-dim);">These words might flag your email as spam:</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <template x-for="(word, index) in spamAnalysis.words" :key="index">
+                                        <span class="r3v-tag" style="color:var(--r3v-danger);border-color:rgba(255,51,102,0.45);background:rgba(255,51,102,0.08);" x-text="word"></span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- LIVE PREVIEW HEADER -->
+                        <div class="flex justify-between items-center mb-4">
+                            <label class="block text-sm font-medium r3v-heading" style="color:var(--r3v-text-dim);"><i class="fas fa-eye mr-2"></i>Live Preview</label>
+                            <div class="flex r3v-panel p-1">
+                                <button @click="previewMode = 'desktop'" :class="{'selected': previewMode === 'desktop'}" class="r3v-btn px-3 py-1.5 text-xs flex items-center" :style="previewMode === 'desktop' ? 'background:rgba(255,23,68,0.12);border-color:var(--r3v-accent);color:var(--r3v-accent);' : 'background:transparent;border-color:transparent;color:var(--r3v-text-dim);'">
+                                    <i class="fas fa-desktop mr-2"></i> Desktop
+                                </button>
+                                <button @click="previewMode = 'mobile'" :class="{'selected': previewMode === 'mobile'}" class="r3v-btn px-3 py-1.5 text-xs flex items-center ml-1" :style="previewMode === 'mobile' ? 'background:rgba(255,23,68,0.12);border-color:var(--r3v-accent);color:var(--r3v-accent);' : 'background:transparent;border-color:transparent;color:var(--r3v-text-dim);'">
+                                    <i class="fas fa-mobile-alt mr-2"></i> Mobile
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- LIVE PREVIEW RENDER -->
+                        <div class="flex-1 r3v-terminal p-4 flex flex-col items-center justify-center overflow-hidden relative">
+                            <!-- Desktop Preview -->
+                            <div x-show="previewMode === 'desktop'" class="w-full h-full r3v-frame flex flex-col overflow-hidden transition-all duration-300">
+                                <div class="p-3 text-sm flex flex-col" style="background:#11080b;color:var(--r3v-text);border-bottom:1px solid var(--r3v-border);">
+                                    <div class="truncate mono"><b style="color:var(--r3v-accent);">From:</b> <span x-text="config.from_name || '...'"></span></div>
+                                    <div class="truncate mt-1 mono"><b style="color:var(--r3v-accent);">Subject:</b> <span x-text="config.subject || '...'"></span></div>
+                                </div>
+                                <iframe class="w-full flex-1 border-0" style="background:#fff;" :srcdoc="getPreviewHtml()"></iframe>
+                            </div>
+
+                            <!-- Mobile Preview -->
+                            <div x-show="previewMode === 'mobile'" class="w-[375px] h-full max-h-[750px] r3v-mobile-frame flex flex-col overflow-hidden relative transition-all duration-300" x-cloak>
+                                <div class="absolute top-0 inset-x-0 h-6 rounded-b-xl w-40 mx-auto z-10" style="background:#0a0507;"></div>
+                                <div class="pt-8 pb-3 px-4 text-xs flex flex-col" style="background:#11080b;color:var(--r3v-text);border-bottom:1px solid var(--r3v-border);">
+                                    <div class="truncate mono"><b style="color:var(--r3v-accent);">From:</b> <span x-text="config.from_name || '...'"></span></div>
+                                    <div class="truncate mt-1 mono"><b style="color:var(--r3v-accent);">Subj:</b> <span x-text="config.subject || '...'"></span></div>
+                                </div>
+                                <iframe class="w-full flex-1 border-0" style="background:#fff;" :srcdoc="getPreviewHtml()"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS TAB -->
+            <div x-show="activeTab === 'settings'" x-cloak>
+                <h2 class="text-2xl font-bold r3v-heading mb-6">Configuration Settings</h2>
+                
+                <div class="grid grid-cols-2 gap-8">
+                    <!-- IMAP Settings -->
+                    <div class="r3v-panel p-6">
+                        <h3 class="text-lg font-semibold r3v-heading mb-4 pb-2" style="border-bottom:1px solid var(--r3v-border-bright);"><i class="fas fa-inbox mr-2" style="color:var(--r3v-accent);"></i> IMAP Watch Account</h3>
+                        <p class="text-sm mb-4 mono" style="color:var(--r3v-text-dim);">Used to verify email delivery directly in the inbox.</p>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block r3v-label mb-1">Email Address</label>
+                                <input type="text" x-model="config.watch_user" class="w-full r3v-input px-4 py-2">
+                            </div>
+                            <div>
+                                <label class="block r3v-label mb-1">Password / App Password</label>
+                                <input type="password" x-model="config.watch_pass" class="w-full r3v-input px-4 py-2">
+                            </div>
+                            <div>
+                                <label class="block r3v-label mb-1">IMAP Server Host (Optional)</label>
+                                <input type="text" x-model="config.watch_server" placeholder="e.g. imap.example.com" class="w-full r3v-input px-4 py-2">
+                                <p class="text-xs mt-1 mono" style="color:var(--r3v-text-dim);">Leave blank to auto-detect based on email domain.</p>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <label class="block r3v-label">Waiting Time (seconds)</label>
+                                    <label class="block r3v-label" dir="rtl">وقت الانتظار (بالثواني)</label>
+                                </div>
+                                <input type="number" x-model.number="config.imap_wait_sec" min="1" max="120" class="w-full r3v-input px-4 py-2 text-sm">
+                                <p class="text-xs mt-1 mono" style="color:var(--r3v-text-dim);">How long to wait before checking the inbox.</p>
+                            </div>
+                            <div class="pt-2">
+                                <button @click="testImap" class="w-full r3v-btn r3v-btn-muted px-4 py-2">
+                                    <i class="fas fa-plug mr-1"></i> Test IMAP Connection
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sending Engine -->
+                    <div class="r3v-panel p-6">
+                        <div class="flex justify-between items-center mb-5 pb-3" style="border-bottom:1px solid var(--r3v-border-bright);">
+                            <h3 class="text-lg font-semibold r3v-heading"><i class="fas fa-cogs mr-2" style="color:var(--r3v-accent);"></i> Sending Engine</h3>
+                            <span class="mono" style="color:var(--r3v-accent-dim);" dir="rtl">إعدادات الإرسال</span>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <!-- Sending Mode -->
+                            <div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="block r3v-label">Sending Mode</label>
+                                    <label class="block r3v-label" dir="rtl">وضع الإرسال</label>
+                                </div>
+                                <div class="flex space-x-4 r3v-panel p-2">
+                                    <label class="flex-1 flex items-center justify-center cursor-pointer p-3 r3v-toggle-card" 
+                                           :class="{'selected': config.send_mode === 'bulk'}"
+                                           @click="config.send_mode = 'bulk'; if(config.threads === 1 && config.batch_size === 1) { config.threads = 5; config.batch_size = 20; }">
+                                        <div class="text-center w-full">
+                                            <div class="font-bold text-sm mb-1 mono" style="color:var(--r3v-text-bright);"><i class="fas fa-layer-group mr-2"></i>Bulk Mode</div>
+                                            <div class="text-xs pt-1 mt-1" style="color:var(--r3v-accent-dim);border-top:1px solid var(--r3v-border);" dir="rtl">إرسال جماعي (سريع)</div>
+                                        </div>
+                                    </label>
+                                    <label class="flex-1 flex items-center justify-center cursor-pointer p-3 r3v-toggle-card" 
+                                           :class="{'selected': config.send_mode === 'single'}"
+                                           @click="config.send_mode = 'single'; config.threads = 1; config.batch_size = 1;">
+                                        <div class="text-center w-full">
+                                            <div class="font-bold text-sm mb-1 mono" style="color:var(--r3v-text-bright);"><i class="fas fa-envelope mr-2"></i>Single Mode</div>
+                                            <div class="text-xs pt-1 mt-1" style="color:var(--r3v-accent-dim);border-top:1px solid var(--r3v-border);" dir="rtl">إرسال فردي (آمن للسبام)</div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-6" x-show="config.send_mode === 'bulk'" x-transition>
+                                <div class="r3v-terminal p-3">
+                                    <div class="flex justify-between mb-2">
+                                        <label class="block r3v-label">Threads (Workers)</label>
+                                        <label class="block r3v-label" dir="rtl">عدد المسارات</label>
+                                    </div>
+                                    <input type="number" x-model.number="config.threads" min="1" max="50" class="w-full r3v-input px-3 py-1.5 text-sm">
+                                </div>
+                                <div class="r3v-terminal p-3">
+                                    <div class="flex justify-between mb-2">
+                                        <label class="block r3v-label">Batch Size</label>
+                                        <label class="block r3v-label" dir="rtl">حجم الدفعة</label>
+                                    </div>
+                                    <input type="number" x-model.number="config.batch_size" min="1" max="500" class="w-full r3v-input px-3 py-1.5 text-sm">
+                                </div>
+                            </div>
+                            
+                            <div class="r3v-terminal p-3">
+                                <div class="flex justify-between mb-2">
+                                    <label class="block r3v-label">Delay (seconds)</label>
+                                    <label class="block r3v-label" dir="rtl">مدة التأخير (بالثواني)</label>
+                                </div>
+                                <input type="number" step="0.1" x-model.number="config.delay" min="0" class="w-full r3v-input px-3 py-1.5 text-sm">
+                                <div class="flex justify-between mt-2 text-xs mono" style="color:var(--r3v-text-dim);">
+                                    <span>Wait time between emails/batches</span>
+                                    <span dir="rtl">الوقت اللي كيتسناه السيرفر بين كل رسالة أو دفعة</span>
+                                </div>
+                            </div>
+
+                            <div class="pt-4" style="border-top:1px solid var(--r3v-border);">
+                                <label class="flex items-center justify-between cursor-pointer p-2 r3v-toggle-card" style="border:none;">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" x-model="config.skip_test" class="w-4 h-4 r3v-radio">
+                                        <span class="ml-3 text-sm font-medium mono" style="color:var(--r3v-text);">Skip SMTP Pre-Test</span>
+                                    </div>
+                                    <span class="text-sm font-medium mono" style="color:var(--r3v-accent-dim);" dir="rtl">تخطي فحص السيرفرات</span>
+                                </label>
+                                <div class="flex justify-between mt-1 px-2 text-xs mono" style="color:var(--r3v-text-dim);">
+                                    <span>Send directly without testing SMTPs</span>
+                                    <span dir="rtl">يبدا يصيفط نيشان بلا ما يجرب واش الـ SMTP خدام</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ERRORS TAB -->
+            <div x-show="activeTab === 'errors'" x-cloak class="h-full flex flex-col" dir="rtl">
+                <h2 class="text-2xl font-bold r3v-heading mb-6 text-right" dir="ltr">دليل الأخطاء (Error Guide)</h2>
+                <div class="flex-1 overflow-y-auto pl-2 space-y-4 text-right">
+                    
+                    <div class="r3v-panel p-5">
+                        <h3 class="text-lg font-bold mb-2 mono" style="color:var(--r3v-danger);" dir="ltr">Error 450 / 421 / 451 / 452</h3>
+                        <p class="text-sm mb-2" style="color:var(--r3v-text);"><strong>المشكل:</strong> السيرفر كيقول بلي فتي الحد المسموح به ديال الرسائل (Rate Limit) أو كيمنعك تصيفط بـ Bulk (مجموعة) وكيطلب تصيفط رسالة برسالة (Single Mode).</p>
+                        <p class="text-sm" style="color:#ff4d6d;"><strong>الحل:</strong> نقص من عدد Threads (مثلا دير 1) وزيد فـ Delay (مثلا 5 ثواني أو أكثر بين الرسائل) باش تبان كتصيفط بشوية.</p>
+                    </div>
+
+                    <div class="r3v-panel p-5">
+                        <h3 class="text-lg font-bold mb-2 mono" style="color:var(--r3v-danger);" dir="ltr">Error 550 / 554 / 553</h3>
+                        <p class="text-sm mb-2" style="color:var(--r3v-text);"><strong>المشكل:</strong> الرسالة ديالك تشدات فـ Spam Filter أو الدومين ديالك تبلوكا (Blacklisted) أو الإيميل ترفض.</p>
+                        <p class="text-sm" style="color:#ff4d6d;"><strong>الحل:</strong> استعمل الفاحص (Spam Scanner) لي فـ Message Tab باش تحيد الكلمات المشبوهة. تأكد من جودة الـ SMTP ديالك وبدل Subject و Body، وزيد Dynamic Variables.</p>
+                    </div>
+
+                    <div class="r3v-panel p-5">
+                        <h3 class="text-lg font-bold mb-2 mono" style="color:var(--r3v-danger);" dir="ltr">Error 535 / 530</h3>
+                        <p class="text-sm mb-2" style="color:var(--r3v-text);"><strong>المشكل:</strong> كلمة السر أو الإيميل ديال SMTP غالطين، أو السيرفر كيطلب تفعيل "App Password" (بحال فـ Gmail و Yahoo).</p>
+                        <p class="text-sm" style="color:#ff4d6d;"><strong>الحل:</strong> تأكد من الإيميل والباسورد. إيلا كنتي كتستعمل Gmail، خصك تمشي لإعدادات الحساب، تفعل 2-Step Verification وتكريي App Password وتخدم بيها فبلاصت الباسورد العادية.</p>
+                    </div>
+
+                    <div class="r3v-panel p-5">
+                        <h3 class="text-lg font-bold mb-2 mono" style="color:var(--r3v-danger);" dir="ltr">Connection Refused / Timeout / 10060</h3>
+                        <p class="text-sm mb-2" style="color:var(--r3v-text);"><strong>المشكل:</strong> السيرفر ما بغاش يجاوب أو البورت (Port) مسدود.</p>
+                        <p class="text-sm" style="color:#ff4d6d;"><strong>الحل:</strong> تأكد واش البورت صحيح (غالباً 465 لـ SSL أو 587 لـ TLS). وتأكد بلي الـ SMTP ما طايحش وما عندكش مشكل فالاتصال بالأنترنيت.</p>
+                    </div>
+
+                    <div class="r3v-panel p-5">
+                        <h3 class="text-lg font-bold mb-2 mono" style="color:var(--r3v-danger);" dir="ltr">550 5.1.1 / User Unknown</h3>
+                        <p class="text-sm mb-2" style="color:var(--r3v-text);"><strong>المشكل:</strong> الإيميل ديال الهدف (Target) ما كاينش أو تمسح.</p>
+                        <p class="text-sm" style="color:#ff4d6d;"><strong>الحل:</strong> الإيميل ما خدامش، نقي الليستة ديالك (Clean List) وحيد الإيميلات لي كيعطيو هاد المشكل باش ما يتبلوكاتش الـ SMTP ديالك.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 24H STATS TAB -->
+            <div x-show="activeTab === 'stats24h'" x-cloak class="h-full flex flex-col" dir="rtl">
+                <h2 class="text-2xl font-bold r3v-heading mb-6 text-right" dir="ltr">إحصائيات الأسبوع (7-Day Dashboard)</h2>
+                
+                <div class="flex-1 overflow-y-auto pr-2 space-y-6 text-left" dir="ltr">
+                    <!-- Top Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="r3v-stat-card p-6 group">
+                            <div class="flex justify-between items-start relative z-10">
+                                <div>
+                                    <h3 class="r3v-label mb-2">Total Sent (24H)</h3>
+                                    <p class="text-4xl font-black mono" style="color:var(--r3v-text-bright);" x-text="detailedStats.total_24h"></p>
+                                </div>
+                                <div class="p-3" style="background:#070305;border:1px solid var(--r3v-border);">
+                                    <i class="fas fa-paper-plane text-2xl" style="color:#ff4d6d;"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="r3v-stat-card p-6 group">
+                            <div class="flex justify-between items-start relative z-10">
+                                <div>
+                                    <h3 class="r3v-label mb-2">Total Sent (7 Days)</h3>
+                                    <p class="text-4xl font-black mono" style="color:var(--r3v-text-bright);" x-text="detailedStats.total_7d"></p>
+                                </div>
+                                <div class="p-3" style="background:#070305;border:1px solid var(--r3v-border);">
+                                    <i class="fas fa-calendar-week text-2xl" style="color:var(--r3v-cyan);"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="r3v-stat-card p-6 group">
+                            <div class="flex justify-between items-start relative z-10">
+                                <div>
+                                    <h3 class="r3v-label mb-2">Best SMTP Server</h3>
+                                    <p class="text-xl font-bold mono truncate max-w-[150px]" style="color:var(--r3v-text-bright);" x-text="detailedStats.best_smtp" :title="detailedStats.best_smtp"></p>
+                                </div>
+                                <div class="p-3" style="background:#070305;border:1px solid var(--r3v-border);">
+                                    <i class="fas fa-trophy text-2xl" style="color:var(--r3v-warn);"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daily Breakdown Section -->
+                    <div class="r3v-panel p-6">
+                        <h3 class="text-lg font-bold r3v-heading mb-4 flex items-center pb-3" style="border-bottom:1px solid var(--r3v-border-bright);">
+                            <i class="fas fa-calendar-day mr-3" style="color:var(--r3v-accent);"></i> Daily Breakdown (Last 7 Days)
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mt-4">
+                            <template x-for="(day, idx) in detailedStats.daily_breakdown" :key="idx">
+                                <div class="r3v-terminal p-3 text-center flex flex-col justify-between h-full">
+                                    <div>
+                                        <div class="text-xs font-bold uppercase tracking-wider mb-1 mono" style="color:var(--r3v-text-dim);" x-text="day.date"></div>
+                                        <div class="text-2xl font-black mono" :style="day.count > 0 ? 'color:#ff4d6d;text-shadow:0 0 10px rgba(255,77,109,0.3);' : 'color:var(--r3v-text-dim);'" x-text="day.count"></div>
+                                    </div>
+                                    <div class="mt-2 pt-2" style="border-top:1px solid var(--r3v-border);">
+                                        <div class="text-xs mb-0.5 mono" style="color:var(--r3v-text-dim);">Best SMTP</div>
+                                        <div class="text-xs font-bold truncate mono" style="color:var(--r3v-cyan);" x-text="day.best_smtp" :title="day.best_smtp"></div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Top SMTPs -->
+                        <div class="r3v-panel p-6">
+                            <h3 class="text-lg font-bold r3v-heading mb-4 flex items-center pb-3" style="border-bottom:1px solid var(--r3v-border-bright);">
+                                <i class="fas fa-server mr-3" style="color:var(--r3v-accent);"></i> Top SMTPs (24H)
+                            </h3>
+                            <div class="space-y-4 mt-4">
+                                <template x-for="(smtp, idx) in detailedStats.top_smtps" :key="idx">
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span class="font-medium mono" style="color:var(--r3v-text);" x-text="smtp.host"></span>
+                                            <span class="mono" style="color:var(--r3v-text-dim);"><span class="font-bold" style="color:var(--r3v-accent);" x-text="smtp.count"></span> emails</span>
+                                        </div>
+                                        <div class="r3v-progress-track h-2">
+                                            <div class="r3v-progress-fill h-2" :style="`width: ${smtp.percentage}%`"></div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div x-show="!detailedStats.top_smtps || detailedStats.top_smtps.length === 0" class="text-center py-4 text-sm mono" style="color:var(--r3v-text-dim);">
+                                    No data available yet.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity -->
+                        <div class="r3v-panel p-6 flex flex-col h-full max-h-[300px]">
+                            <h3 class="text-lg font-bold r3v-heading mb-4 flex items-center pb-3" style="border-bottom:1px solid var(--r3v-border-bright);">
+                                <i class="fas fa-history mr-3" style="color:var(--r3v-cyan);"></i> Recent Successful Batches
+                            </h3>
+                            <div class="flex-1 overflow-y-auto pr-2 space-y-3">
+                                <template x-for="(act, idx) in detailedStats.recent_activity" :key="idx">
+                                    <div class="flex items-center justify-between r3v-terminal p-3">
+                                        <div class="flex items-center">
+                                            <div class="p-2 mr-3" style="background:#070305;border:1px solid var(--r3v-border);">
+                                                <i class="fas fa-check text-xs" style="color:#ff4d6d;"></i>
+                                            </div>
+                                            <div>
+                                                <div class="text-sm font-medium mono" style="color:var(--r3v-text);" x-text="act.smtp"></div>
+                                                <div class="text-xs mono" style="color:var(--r3v-text-dim);" x-text="act.time"></div>
+                                            </div>
+                                        </div>
+                                        <div class="text-sm font-bold mono" style="color:#ff4d6d;background:rgba(255,77,109,0.1);border:1px solid rgba(255,77,109,0.25);padding:2px 12px;">
+                                            +<span x-text="act.count"></span>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div x-show="!detailedStats.recent_activity || detailedStats.recent_activity.length === 0" class="text-center py-4 text-sm mono" style="color:var(--r3v-text-dim);">
+                                    No activity yet.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const SPAM_WORDS = [
+            // English Spam Words
+            '100% free', 'act now', 'apply now', 'buy now', 'call now', 'click here',
+            'clearance', 'congratulations', 'earn money', 'earn cash', 'extra income',
+            'free gift', 'free trial', 'get paid', 'guarantee', 'limited time',
+            'make money', 'no credit card', 'no fees', 'no hidden costs', 'order now',
+            'urgent', 'winner', 'you have been selected', 'cash bonus', 'cheap',
+            'discount', 'double your', 'exclusive deal', 'fast cash', 'free consultation',
+            'million dollars', 'no catch', 'risk free', 'special promotion',
+            'viagra', 'weight loss', 'work from home', 'dear friend', 'dear email user',
+            'income from home', 'make $', 'pure profit', 'cash prize',
+            
+            // German Spam Words
+            "kostenlos", "kostenfreie", "kostenfrei", "gratis", "umsonst",
+            "gratisangebot", "gratis angebot", "kostenloses angebot",
+            "sonderangebot", "sonderaktion", "sonderpreis", "spezialangebot",
+            "exklusives angebot", "exklusivangebot", "top angebot",
+            "bestes angebot", "einmaliges angebot", "einmalige chance",
+            "limitierte auflage", "limitiertes angebot", "begrenztes angebot",
+            "nur heute", "nur noch heute", "nur für kurze zeit",
+            "letzte chance", "letzte gelegenheit", "nicht verpassen",
+            "jetzt zugreifen", "jetzt sichern", "jetzt sparen",
+            "sichern sie sich", "greifen sie zu", "sofort sichern",
+            "rabatt", "sonderrabatt", "extra rabatt", "mega rabatt",
+            "super rabatt", "sparangebot", "schnäppchen", "tiefstpreis",
+            "bestpreis", "unschlagbarer preis", "99% rabatt",
+            "50% rabatt", "70% rabatt", "80% rabatt", "90% rabatt",
+            "kostenlose lieferung", "gratis versand", "kostenloser versand",
+            "versandkostenfrei", "kostenlos testen", "gratis testen",
+            "kostenlose probe", "gratis probe", "kostenloses probeabo",
+            "geld zurück", "geld-zurück-garantie", "geld zurück garantie",
+            "risikofrei", "ohne risiko", "kein risiko",
+            "keine versteckten kosten", "ohne versteckte kosten",
+            "alles inklusive", "unverbindlich", "unverbindliche anfrage",
+            "dringend", "dringende nachricht", "dringende information",
+            "dringende maßnahme", "dringende aktion",
+            "sofort", "unverzüglich", "umgehend", "schnell handeln",
+            "jetzt handeln", "sofort handeln", "jetzt reagieren",
+            "bitte sofort handeln", "bitte umgehend handeln",
+            "innerhalb von 24 stunden", "innerhalb 24 stunden",
+            "innerhalb von 48 stunden", "innerhalb 48 stunden",
+            "heute noch", "noch heute", "letzte möglichkeit",
+            "letzte chance", "frist läuft ab", "fristablauf",
+            "deadline", "zeitlich begrenzt", "zeit läuft ab",
+            "nur noch wenige", "nur wenige verfügbar",
+            "begrenzte zeit", "begrenzte menge",
+            "achtung", "warnung", "wichtig", "sehr wichtig",
+            "wichtige mitteilung", "wichtige information",
+            "handeln sie jetzt", "reagieren sie jetzt",
+            "konto gesperrt", "konto wird gesperrt", "konto wurde gesperrt",
+            "konto deaktiviert", "konto wurde deaktiviert",
+            "konto eingeschränkt", "zugriff eingeschränkt",
+            "zugriff verweigert", "zugriff verloren",
+            "konto überprüfen", "konto bestätigen",
+            "konto verifizieren", "konto verifizierung",
+            "identität bestätigen", "identität verifizieren",
+            "identitätsprüfung", "sicherheitsprüfung",
+            "sicherheitswarnung", "sicherheitsalarm",
+            "sicherheitsüberprüfung", "ungewöhnliche aktivität",
+            "verdächtige aktivität", "verdächtiger login",
+            "ungewöhnlicher login", "neue anmeldung",
+            "neuer login", "unbekanntes gerät",
+            "nicht autorisierte anmeldung", "unbefugter zugriff",
+            "passwort", "passwort zurücksetzen",
+            "passwort ändern", "passwort bestätigen",
+            "zugangsdaten", "anmeldedaten", "login bestätigen",
+            "anmeldung bestätigen", "jetzt verifizieren",
+            "jetzt bestätigen", "sicherheitscode",
+            "bestätigungscode", "verifizierungscode",
+            "einmalcode", "otp", "2fa", "zwei-faktor-authentifizierung",
+            "zahlung", "zahlung erforderlich", "zahlung ausstehend",
+            "zahlung fehlgeschlagen", "zahlung abgelehnt",
+            "zahlung bestätigen", "zahlung verifizieren",
+            "zahlungsaufforderung", "zahlungsbestätigung",
+            "zahlungsdaten", "zahlungsinformationen",
+            "zahlungslink", "zahlungsfrist",
+            "überweisung", "banküberweisung", "sofortüberweisung",
+            "bankkonto", "kontoauszug", "kontodaten",
+            "bankdaten", "iban", "bic", "swift",
+            "kreditkarte", "kreditkartendaten", "kartennummer",
+            "ablaufdatum", "prüfziffer", "sicherheitscode",
+            "lastschrift", "abbuchung", "einzug",
+            "rückerstattung", "erstattung", "rückzahlung",
+            "zahlung zurückerhalten", "geld zurückerhalten",
+            "transaktion", "transaktion überprüfen",
+            "transaktion bestätigen", "ungewöhnliche transaktion",
+            "nicht autorisierte transaktion",
+            "rechnung", "rechnung anbei", "rechnung im anhang",
+            "offene rechnung", "unbezahlte rechnung",
+            "rechnung überfällig", "zahlungsrückstand",
+            "mahnung", "letzte mahnung", "erste mahnung",
+            "zweite mahnung", "dritte mahnung",
+            "zahlungsaufforderung", "zahlungserinnerung",
+            "inkasso", "inkassobüro", "inkassoforderung",
+            "inkassounternehmen", "inkassoverfahren",
+            "forderung", "offene forderung",
+            "ausstehender betrag", "ausstehende zahlung",
+            "schulden", "schuld", "rückstand",
+            "vollstreckung", "zwangsvollstreckung",
+            "gericht", "gerichtliche maßnahmen",
+            "klage", "rechtliche schritte",
+            "anwalt", "rechtsanwalt", "kanzlei",
+            "strafanzeige", "polizei", "staatsanwaltschaft",
+            "finanzamt", "steuer", "steuererstattung",
+            "steuerrückzahlung", "steuerbescheid",
+            "steuererklärung", "steuererstattung beantragen",
+            "rückzahlung vom finanzamt",
+            "erstattung vom finanzamt",
+            "behörde", "amtliche mitteilung",
+            "offizielle mitteilung", "behördliche aufforderung",
+            "identität prüfen", "daten aktualisieren",
+            "paket", "paket konnte nicht zugestellt werden",
+            "paket konnte nicht zugestellt",
+            "paket wartet auf sie", "paket ausstehend",
+            "lieferung", "lieferstatus", "lieferproblem",
+            "lieferadresse", "adresse bestätigen",
+            "lieferung bestätigen", "sendungsverfolgung",
+            "sendungsnummer", "trackingnummer",
+            "versand", "versandbestätigung",
+            "zustellung", "zustellversuch",
+            "zustellung fehlgeschlagen", "erneuter zustellversuch",
+            "zoll", "zollgebühr", "zollgebühren",
+            "einfuhrgebühr", "nachzahlung", "gebühr",
+            "kleine gebühr", "versandgebühr",
+            "bearbeitungsgebühr", "zustellgebühr",
+            "liefergebühr", "paketgebühr",
+            "anhang", "datei", "dokument", "dokumente",
+            "rechnung anbei", "dokument anbei",
+            "datei anbei", "anhang öffnen",
+            "anhang herunterladen", "herunterladen",
+            "download", "downloaden", "jetzt herunterladen",
+            "dokument herunterladen", "datei herunterladen",
+            "update", "aktualisierung", "software-update",
+            "sicherheitsupdate", "wichtige datei",
+            "formular", "formular ausfüllen",
+            "geld verdienen", "schnell geld", "schnelles geld",
+            "leicht geld verdienen", "online geld verdienen",
+            "von zu hause geld verdienen", "einkommen",
+            "zusatzeinkommen", "nebenverdienst", "nebenjob",
+            "heimarbeit", "homeoffice job", "arbeit von zu hause",
+            "einkommen von zu hause", "passives einkommen",
+            "finanzielle freiheit", "reich werden",
+            "schnell reich", "millionär werden",
+            "garantiertes einkommen", "garantierter gewinn",
+            "garantierte rendite", "sichere rendite",
+            "hohe rendite", "maximale rendite",
+            "investition", "investment", "investieren",
+            "aktien", "aktienhandel", "börse", "trading",
+            "forex", "devisenhandel", "investmentchance",
+            "investitionschance", "kapitalanlage",
+            "krypto", "kryptowährung", "kryptowährungen",
+            "bitcoin", "ethereum", "crypto", "blockchain",
+            "bitcoin gewinn", "krypto gewinn",
+            "trading gewinn", "schnelle rendite",
+            "kredit", "kreditangebot", "kredit sofort",
+            "sofortkredit", "schnellkredit", "expresskredit",
+            "online-kredit", "online kredit",
+            "kredit ohne schufa", "ohne schufa",
+            "kredit ohne prüfung", "kredit ohne bonitätsprüfung",
+            "kredit trotz schufa", "schufa", "bonitätsprüfung",
+            "darlehen", "privatkredit", "kleinkredit",
+            "kreditgenehmigung", "kredit genehmigt",
+            "kredit vorab genehmigt", "vorab genehmigt",
+            "finanzierung", "schnelle finanzierung",
+            "schuldenhilfe", "schuldenerlass",
+            "gewinn", "gewinner", "gewonnen",
+            "herzlichen glückwunsch", "glückwunsch",
+            "sie haben gewonnen", "du hast gewonnen",
+            "hauptgewinn", "jackpot", "geldpreis",
+            "geldgewinn", "preis gewonnen", "preis",
+            "gewinnspiel", "lotto", "lotterie",
+            "lotteriegewinne", "lotto gewinn",
+            "casino", "online casino", "spielautomaten",
+            "bonus", "willkommensbonus", "einzahlungsbonus",
+            "gratisbonus", "freispiele", "gratis spins",
+            "abnehmen", "schnell abnehmen", "gewicht verlieren",
+            "fett verbrennen", "fettverbrennung",
+            "medikamente", "medikament", "rezeptfrei",
+            "apotheke", "online apotheke",
+            "potenzmittel", "viagra", "cialis",
+            "potenz", "männergesundheit",
+            "wundermittel", "wunderpille",
+            "heilmittel", "sofortige heilung",
+            "garantierte heilung",
+            "diskrete bestellung", "diskreter versand",
+            "geheim", "streng geheim",
+            "privat", "vertraulich",
+            "persönlich", "diskret",
+            "neue bekanntschaft", "dating",
+            "single", "kontakt aufnehmen",
+            "luxus", "luxusangebot", "luxusartikel",
+            "designer", "markenware", "markenprodukt",
+            "replica", "replik", "nachbau",
+            "gefälscht", "imitat", "fake",
+            "billige rolex", "luxusuhren",
+            "uhren", "designer tasche",
+            "hier klicken", "klicken sie hier", "jetzt klicken",
+            "sofort klicken", "link öffnen", "jetzt öffnen",
+            "hier öffnen", "mehr erfahren", "jetzt ansehen",
+            "jetzt anmelden", "jetzt registrieren",
+            "jetzt bestellen", "jetzt kaufen",
+            "jetzt beantragen", "jetzt bestätigen",
+            "jetzt verifizieren", "formular öffnen",
+            "link anklicken", "auf den link klicken",
+            "bitte klicken", "bitte bestätigen",
+            "bestätigen", "verifizieren", "überprüfen",
+            "daten bestätigen", "daten aktualisieren",
+            "informationen aktualisieren", "profil aktualisieren",
+            "konto aktualisieren", "zahlungsmethode aktualisieren",
+            "zahlungsdaten aktualisieren",
+            "identität bestätigen", "identität überprüfen",
+            "verifizierung erforderlich",
+            "bestätigung erforderlich",
+            "aktion erforderlich", "maßnahmen erforderlich",
+            "wir haben festgestellt", "wir haben festgestellt, dass",
+            "wir haben ungewöhnliche aktivitäten festgestellt",
+            "aus sicherheitsgründen", "aus sicherheitsgründen wurde",
+            "zu ihrer sicherheit", "um ihr konto zu schützen",
+            "um missbrauch zu verhindern",
+            "bitte überprüfen sie", "bitte bestätigen sie",
+            "bitte verifizieren sie", "bitte aktualisieren sie",
+            "bitte melden sie sich an",
+            "umgehend erforderlich", "sofort erforderlich",
+            "aktion erforderlich", "antwort erforderlich",
+            "ihre aufmerksamkeit ist erforderlich",
+            "ihr konto benötigt aufmerksamkeit",
+            "ihr konto ist gefährdet",
+            "ihr zugriff ist gefährdet",
+            "kundendienst", "kundenservice", "support",
+            "technischer support", "sicherheitsabteilung",
+            "sicherheitsdienst", "konto-support",
+            "account support", "support-team",
+            "service team", "kundenbetreuung",
+            "kontaktieren sie den support",
+            "support kontaktieren",
+            "rufen sie uns an",
+            "bitte kontaktieren sie uns",
+            "garantiert", "100% garantiert", "100% sicher",
+            "sicherer gewinn", "garantierter gewinn",
+            "garantierter erfolg", "ohne aufwand",
+            "ohne voraussetzungen", "ohne vorkenntnisse",
+            "kein startkapital", "keine vorkenntnisse",
+            "sofortige genehmigung", "sofortige auszahlung",
+            "sofortige überweisung", "sofortige freischaltung",
+            "automatische genehmigung", "genehmigung garantiert",
+            "keine ablehnung", "jeder bekommt",
+            "jeder kann gewinnen",
+            "vertraulich", "streng vertraulich",
+            "geheimangebot", "geheimangebot nur",
+            "private nachricht", "persönliche nachricht",
+            "wichtige mitteilung", "interne mitteilung",
+            "exklusive einladung", "besondere einladung",
+            "sie wurden ausgewählt", "du wurdest ausgewählt",
+            "ausgewählt", "auserwählt",
+            "nur für sie", "speziell für sie",
+            "persönlich ausgewählt",
+            "rückerstattung", "rückzahlung", "erstattung",
+            "entschädigung", "entschädigungszahlung",
+            "auszahlung", "auszahlungsantrag",
+            "auszahlung beantragen", "geld erhalten",
+            "geldanspruch", "rückerstattungsanspruch",
+            "sie erhalten", "sie bekommen",
+            "ihnen steht zu", "anspruch auf geld",
+            "nicht abgeholtes geld",
+            "jobangebot", "job angebot", "arbeitsangebot",
+            "stellenangebot", "heimarbeit", "homeoffice",
+            "nebenjob", "minijob", "online-job",
+            "online job", "von zuhause arbeiten",
+            "zu hause arbeiten", "flexible arbeitszeiten",
+            "hohes gehalt", "hohes einkommen",
+            "schnell verdienen", "leicht verdienen",
+            "kein lebenslauf erforderlich",
+            "keine erfahrung erforderlich",
+            "keine erfahrung nötig",
+            "sofort eingestellt", "sofortige einstellung",
+            "kleine gebühr bezahlen",
+            "geringe gebühr bezahlen",
+            "gebühr bezahlen",
+            "zahlung der gebühr",
+            "zustellgebühr bezahlen",
+            "zollgebühr bezahlen",
+            "versandgebühr bezahlen",
+            "liefergebühr bezahlen",
+            "nachzahlung erforderlich",
+            "zahlung erforderlich für die zustellung",
+            "link", "url", "webseite", "website",
+            "sichere website", "sicheren link",
+            "unten klicken", "oben klicken",
+            "hier unten", "hier oben",
+            "button klicken", "button unten",
+            "schaltfläche klicken",
+            "persönliche daten", "personenbezogene daten",
+            "persönliche informationen",
+            "adresse bestätigen", "telefonnummer bestätigen",
+            "telefonnummer", "geburtsdatum",
+            "ausweis", "personalausweis", "reisepass",
+            "identitätsnachweis", "identitätsdokument",
+            "bankverbindung", "kontoverbindung",
+            "kontonummer", "kartendaten"
+        ];
+
+        function mailerApp() {
+            return {
+                activeTab: 'message',
+                previewMode: 'desktop',
+                status: 'Idle',
+                isRunning: false,
+                isPaused: false,
+                stats: { total: 0, smtps: 0, sent: 0, failed: 0, total_24h: 0, best_smtp: 'None' },
+                sending_right_now: [],
+                emails_sent: [],
+                email_errors: [],
+                logs: [],
+                smtpStatuses: [],
+                lastLogId: 0,
+                showLinkModal: false,
+                tempLinkUrl: '',
+                tempLinkText: 'Click Here',
+                config: {
+                    smtp_raw: '',
+                    targets_raw: '',
+                    link_url: '',
+                    from_name: '',
+                    subject: '',
+                    html_body: '',
+                    is_html: true,
+                    watch_user: '',
+                    watch_pass: '',
+                    watch_server: '',
+                    threads: 5,
+                    batch_size: 20,
+                    delay: 2,
+                    skip_test: true,
+                    send_mode: 'bulk',
+                    test_email: '',
+                    test_use_html_message: false,
+                    test_message: '',
+                    test_is_html: true,
+                    imap_wait_sec: 10
+                },
+                toast: { show: false, message: '', type: 'info' },
+                pollInterval: null,
+                proxyJob: { running: false, job_status: 'idle', exit_code: null, server: '', logs: [], lastLogId: 0 },
+                proxyOptions: { threads: 5, target: 100, timeout: 8 },
+                proxyAuthorized: false,
+
+                init() {
+                    this.fetchConfig().then(() => {
+                        this.$nextTick(() => {
+                            this.initEditor();
+                        });
+                    });
+                    this.startPolling();
+                },
+
+                initEditor() {
+                    if (window.tinymce) {
+                        tinymce.init({
+                            target: this.$refs.msgBodyVisual,
+                            height: 450,
+                            menubar: false,
+                            plugins: 'code link image lists table searchreplace wordcount visualblocks visualchars fullscreen',
+                            toolbar: 'undo redo | styles | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link table | code fullscreen',
+                            skin: 'oxide-dark',
+                            content_css: 'dark',
+                            setup: (editor) => {
+                                editor.on('init', () => {
+                                    editor.setContent(this.config.html_body || '');
+                                });
+                                editor.on('change keyup', () => {
+                                    this.config.html_body = editor.getContent();
+                                });
+                                this.$watch('config.html_body', (value) => {
+                                    if (editor.getContent() !== value) {
+                                        editor.setContent(value || '');
+                                    }
+                                });
+                            }
+                        });
+                    }
+                },
+
+                insertAtCursor(text) {
+                    if (this.activeTab === 'visual' && window.tinymce && tinymce.activeEditor) {
+                        tinymce.activeEditor.execCommand('mceInsertContent', false, text);
+                        this.config.html_body = tinymce.activeEditor.getContent();
+                    } else {
+                        const el = this.activeTab === 'visual' ? this.$refs.msgBodyVisual : this.$refs.msgBody;
+                        if (el) {
+                            const start = el.selectionStart;
+                            const end = el.selectionEnd;
+                            const body = this.config.html_body || '';
+                            this.config.html_body = body.substring(0, start) + text + body.substring(end);
+                            
+                            this.$nextTick(() => {
+                                el.focus();
+                                el.setSelectionRange(start + text.length, start + text.length);
+                            });
+                        } else {
+                            this.config.html_body += text;
+                        }
+                    }
+                },
+
+                confirmLinkModal() {
+                    this.showLinkModal = false;
+                    if (this.tempLinkUrl.trim()) {
+                        this.config.link_url = this.tempLinkUrl.trim();
+                    }
+                    let text = this.tempLinkText.trim() || 'Click Here';
+                    let html = `<a href="[KRITOS]">${text}</a>`;
+                    this.insertAtCursor(html);
+                    this.tempLinkUrl = '';
+                    this.tempLinkText = 'Click Here';
+                },
+
+                get spamAnalysis() {
+                    let text = (this.config.subject + ' ' + this.config.html_body).toLowerCase();
+                    let found = [];
+                    
+                    if (text.trim().length === 0) {
+                        return { count: 0, words: [], level: 'Safe' };
+                    }
+
+                    SPAM_WORDS.forEach(word => {
+                        let escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                        let regex = new RegExp('\\b' + escapedWord + '\\b', 'i');
+                        if (regex.test(text)) {
+                            found.push(word);
+                        }
+                    });
+                    
+                    found = [...new Set(found)];
+                    
+                    let level = 'Safe';
+                    if (found.length > 0 && found.length < 3) level = 'Warning';
+                    if (found.length >= 3) level = 'Danger';
+
+                    return { count: found.length, words: found, level: level };
+                },
+                
+                getPreviewHtml() {
+                    let body = this.config.html_body || '';
+                    if (this.config.is_html) {
+                        return body;
+                    } else {
+                        let safeText = body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                        return `<pre style="font-family: sans-serif; padding: 15px; font-size: 14px; white-space: pre-wrap; margin: 0; background: #fff; color: #000;">${safeText}</pre>`;
+                    }
+                },
+
+                showToast(msg, type='info') {
+                    this.toast.message = msg;
+                    this.toast.type = type;
+                    this.toast.show = true;
+                    setTimeout(() => { this.toast.show = false; }, 3000);
+                },
+
+                async fetchConfig() {
+                    try {
+                        let res = await fetch('/api/config');
+                        let data = await res.json();
+                        if (data.threads === 1 && data.batch_size === 1) {
+                            data.send_mode = 'single';
+                        } else {
+                            data.send_mode = 'bulk';
+                        }
+                        this.config = { ...this.config, ...data };
+                    } catch (e) {
+                        console.error('Failed to load config');
+                    }
+                },
+
+                async saveConfig() {
+                    try {
+                        let res = await fetch('/api/config', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(this.config)
+                        });
+                        let data = await res.json();
+                        if (data.status === 'success') {
+                            this.showToast('Configuration saved successfully!', 'success');
+                            this.fetchStatus();
+                            return true;
+                        }
+                        this.showToast(data.message || 'Failed to save configuration.', 'error');
+                        return false;
+                    } catch (e) {
+                        this.showToast('Failed to save configuration.', 'error');
+                        return false;
+                    }
+                },
+
+                openProxyTab() {
+                    this.activeTab = 'proxies';
+                    this.refreshProxyStatus(true);
+                },
+
+                async refreshProxyStatus(resetLogs = false) {
+                    if (resetLogs) {
+                        this.proxyJob.logs = [];
+                        this.proxyJob.lastLogId = 0;
+                    }
+                    try {
+                        const res = await fetch(`/api/proxy/status?last_id=${this.proxyJob.lastLogId}`);
+                        const data = await res.json();
+                        if (!res.ok || data.status !== 'success') {
+                            this.showToast(data.message || 'Could not load proxy checker status.', 'error');
+                            return;
+                        }
+                        this.proxyJob.running = data.running;
+                        this.proxyJob.job_status = data.job_status;
+                        this.proxyJob.exit_code = data.exit_code;
+                        this.proxyJob.server = data.server || '';
+                        if (data.logs && data.logs.length) {
+                            this.proxyJob.logs = [...this.proxyJob.logs, ...data.logs].slice(-500);
+                            this.proxyJob.lastLogId = data.logs[data.logs.length - 1].id;
+                            this.$nextTick(() => {
+                                const container = this.$refs.proxyLogContainer;
+                                if (container) container.scrollTop = container.scrollHeight;
+                            });
+                        }
+                    } catch (e) {
+                        this.showToast('Could not reach the proxy checker service.', 'error');
+                    }
+                },
+
+                async startProxyCheck() {
+                    if (!this.proxyAuthorized) {
+                        this.showToast('Confirm authorization for the configured IMAP server first.', 'error');
+                        return;
+                    }
+                    if (!await this.saveConfig()) return;
+
+                    try {
+                        const res = await fetch('/api/proxy/start', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                authorized: this.proxyAuthorized,
+                                threads: this.proxyOptions.threads,
+                                target: this.proxyOptions.target,
+                                timeout: this.proxyOptions.timeout
+                            })
+                        });
+                        const data = await res.json();
+                        if (!res.ok || data.status !== 'success') {
+                            this.showToast(data.message || 'Could not start proxy checker.', 'error');
+                            return;
+                        }
+                        this.proxyJob.logs = [];
+                        this.proxyJob.lastLogId = 0;
+                        this.proxyAuthorized = false;
+                        await this.refreshProxyStatus();
+                        this.showToast('Proxy checker started.', 'success');
+                    } catch (e) {
+                        this.showToast('Could not start proxy checker.', 'error');
+                    }
+                },
+
+                async stopProxyCheck() {
+                    try {
+                        const res = await fetch('/api/proxy/stop', { method: 'POST' });
+                        const data = await res.json();
+                        if (!res.ok || data.status !== 'success') {
+                            this.showToast(data.message || 'Could not stop proxy checker.', 'error');
+                            return;
+                        }
+                        await this.refreshProxyStatus();
+                        this.showToast('Proxy checker is stopping.', 'info');
+                    } catch (e) {
+                        this.showToast('Could not stop proxy checker.', 'error');
+                    }
+                },
+
+                async startCampaign() {
+                    await this.saveConfig();
+                    try {
+                        let res = await fetch('/api/start', { method: 'POST' });
+                        let data = await res.json();
+                        if (data.status === 'success') {
+                            this.isRunning = true;
+                            this.isPaused = false;
+                            this.status = 'Running';
+                            this.activeTab = 'dashboard';
+                            this.showToast('Campaign started!', 'success');
+                        } else {
+                            this.showToast(data.message || 'Error starting campaign', 'error');
+                        }
+                    } catch (e) {
+                        this.showToast('Server error.', 'error');
+                    }
+                },
+
+                async pauseCampaign() {
+                    try {
+                        let res = await fetch('/api/pause', { method: 'POST' });
+                        let data = await res.json();
+                        if (data.status === 'success') {
+                            this.isPaused = data.is_paused;
+                            this.status = this.isPaused ? 'Paused' : 'Running';
+                        }
+                    } catch (e) {
+                        this.showToast('Error pausing campaign', 'error');
+                    }
+                },
+
+                async stopCampaign() {
+                    try {
+                        let res = await fetch('/api/stop', { method: 'POST' });
+                        let data = await res.json();
+                        if (data.status === 'success') {
+                            this.isRunning = false;
+                            this.isPaused = false;
+                            this.status = 'Finished';
+                            this.showToast('Campaign stopped.', 'info');
+                        }
+                    } catch (e) {
+                        this.showToast('Error stopping campaign', 'error');
+                    }
+                },
+
+                async testImap() {
+                    try {
+                        let res = await fetch('/api/test_imap', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ user: this.config.watch_user, pass: this.config.watch_pass, server: this.config.watch_server })
+                        });
+                        let data = await res.json();
+                        if (data.status === 'success') {
+                            this.showToast('IMAP connected successfully!', 'success');
+                        } else {
+                            this.showToast(data.message, 'error');
+                        }
+                    } catch (e) {
+                        this.showToast('IMAP test failed.', 'error');
+                    }
+                },
+
+                async testSmtps() {
+                    await this.saveConfig();
+                    try {
+                        let res = await fetch('/api/test_smtps', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                test_email: this.config.test_email,
+                                test_use_html_message: this.config.test_use_html_message,
+                                test_message: this.config.test_message,
+                                test_is_html: this.config.test_is_html
+                            })
+                        });
+                        let data = await res.json();
+                        if(data.status === 'success') {
+                            this.showToast('SMTP Test started.', 'info');
+                            this.fetchSmtpStatuses();
+                        }
+                    } catch (e) {
+                        this.showToast('Failed to start SMTP test.', 'error');
+                    }
+                },
+
+                startPolling() {
+                    this.pollInterval = setInterval(() => {
+                        this.fetchStatus();
+                        this.fetchLogs();
+                        if (this.activeTab === 'proxies') {
+                            this.refreshProxyStatus();
+                        }
+                    }, 1000);
+                },
+
+                async fetchStatus() {
+                    try {
+                        let res = await fetch('/api/status');
+                        let data = await res.json();
+                        
+                        if (this.stats.total !== data.total_targets && this.isRunning) {
+                            fetch('/api/config').then(r => r.json()).then(c => {
+                                this.config.targets_raw = c.targets_raw;
+                            });
+                        }
+                        
+                        this.stats.total = data.total_targets;
+                        this.stats.smtps = data.total_smtps;
+                        this.stats.sent = data.sent;
+                        this.stats.failed = data.failed;
+                        this.stats.total_24h = data.total_24h;
+                        this.stats.best_smtp = data.best_smtp;
+                        this.sending_right_now = data.sending_right_now || [];
+                        this.emails_sent = data.emails_sent || [];
+                        this.email_errors = data.email_errors || [];
+                        this.isRunning = data.running;
+                        this.isPaused = data.paused;
+                        
+                        if (this.isRunning) {
+                            this.status = this.isPaused ? 'Paused' : 'Running';
+                        } else if (this.stats.sent > 0 || this.stats.failed > 0) {
+                            this.status = 'Finished';
+                        } else {
+                            this.status = 'Idle';
+                        }
+                        
+                        if (this.activeTab === 'smtps') {
+                            this.fetchSmtpStatuses();
+                        }
+                        if (this.activeTab === 'stats24h') {
+                            this.fetchDetailedStats();
+                        }
+                    } catch (e) {}
+                },
+
+                detailedStats: {
+                    total_24h: 0,
+                    best_smtp: 'None',
+                    top_smtps: [],
+                    recent_activity: []
+                },
+
+                async fetchDetailedStats() {
+                    try {
+                        let res = await fetch('/api/stats_detailed');
+                        this.detailedStats = await res.json();
+                    } catch (e) {}
+                },
+
+                async fetchSmtpStatuses() {
+                    try {
+                        let res = await fetch('/api/smtp_status');
+                        let data = await res.json();
+                        this.smtpStatuses = data.statuses || [];
+                    } catch (e) {}
+                },
+
+                removeFailedSmtps() {
+                    let lines = this.config.smtp_raw.split('\n');
+                    let newLines = lines.filter(line => {
+                        let st = this.smtpStatuses.find(s => s.raw === line.trim());
+                        return !st || st.status !== 'failed';
+                    });
+                    this.config.smtp_raw = newLines.join('\n');
+                    this.saveConfig();
+                },
+
+                keepOnlyWorkingSmtps() {
+                    let lines = this.config.smtp_raw.split('\n');
+                    let newLines = lines.filter(line => {
+                        let st = this.smtpStatuses.find(s => s.raw === line.trim());
+                        return st && st.status === 'working';
+                    });
+                    this.config.smtp_raw = newLines.join('\n');
+                    this.saveConfig();
+                },
+
+                useSmtp(rawLine) {
+                    let lines = this.config.smtp_raw.split('\n').map(l => l.trim()).filter(l => l);
+                    lines = lines.filter(l => l !== rawLine);
+                    lines.unshift(rawLine);
+                    this.config.smtp_raw = lines.join('\n');
+                    this.saveConfig();
+                    this.showToast('SMTP set as primary (moved to top).', 'success');
+                },
+
+                async fetchLogs() {
+                    try {
+                        let res = await fetch(`/api/logs?last_id=${this.lastLogId}`);
+                        let data = await res.json();
+                        if (data.logs && data.logs.length > 0) {
+                            this.logs = [...this.logs, ...data.logs];
+                            this.lastLogId = data.logs[data.logs.length - 1].id;
+                            this.$nextTick(() => {
+                                const container = document.getElementById('log-container');
+                                if (container) container.scrollTop = container.scrollHeight;
+                            });
+                        }
+                    } catch (e) {}
+                },
+
+                clearLogs() {
+                    this.logs = [];
+                    fetch('/api/clear_logs', {method: 'POST'}).catch(e=>console.log(e));
+                },
+
+                get progressPercent() {
+                    if (this.stats.total === 0) return 0;
+                    let p = ((this.stats.sent + this.stats.failed) / this.stats.total) * 100;
+                    return p > 100 ? 100 : p.toFixed(1);
+                },
+                
+                async actionTable(table, action) {
+                    try {
+                        let res = await fetch('/api/targets_action', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ table, action })
+                        });
+                        let data = await res.json();
+                        if (data.status === 'success') {
+                            if (action === 'clear') this.showToast('Table cleared', 'success');
+                            if (action === 'put_in_emails') {
+                                this.showToast('Emails moved to Targets', 'success');
+                                this.fetchConfig();
+                            }
+                            this.fetchStatus();
+                        }
+                    } catch (e) {
+                        this.showToast('Action failed', 'error');
+                    }
+                },
+                
+                downloadTable(table) {
+                    let content = '';
+                    if (table === 'targets') {
+                        content = this.config.targets_raw;
+                    } else if (table === 'sending_right_now') {
+                        content = this.sending_right_now.join('\n');
+                    } else if (table === 'email_errors') {
+                        content = this.email_errors.join('\n');
+                    } else if (table === 'emails_sent') {
+                        content = this.emails_sent.join('\n');
+                    }
+                    if (!content) {
+                        this.showToast('Nothing to download', 'info');
+                        return;
+                    }
+                    const blob = new Blob([content], { type: 'text/plain' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = table + '.txt';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                },
+            }
+        }
+    </script>
+    <script>
+        const canvas = document.getElementById('spiderweb');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let particles = [];
+        const mouse = { x: -1000, y: -1000 };
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+        window.addEventListener('mouseout', () => {
+            mouse.x = -1000;
+            mouse.y = -1000;
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 1.5;
+                this.vy = (Math.random() - 0.5) * 1.5;
+                this.radius = 1.5;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 23, 68, 0.5)';
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            resize();
+            particles = [];
+            const numParticles = Math.floor((width * height) / 10000);
+            for (let i = 0; i < numParticles; i++) {
+                particles.push(new Particle());
+            }
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                
+                // Connect to mouse
+                const dxMouse = mouse.x - particles[i].x;
+                const dyMouse = mouse.y - particles[i].y;
+                const distMouse = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
+                if (distMouse < 180) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(255, 23, 68, ${1 - distMouse / 180})`;
+                    ctx.lineWidth = 1.2;
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(mouse.x, mouse.y);
+                    ctx.stroke();
+                }
+
+                // Connect to other particles
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(255, 23, 68, ${(1 - dist / 120) * 0.4})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "watch_user": "",
+  "watch_pass": "",
+  "watch_server": "",
+  "from_name": "Support Team",
+  "subject": "Update Notification",
+  "html_body": "<html><body><h1>Hello</h1><p>Test email</p></body></html>",
+  "is_html": true,
+  "threads": 5,
+  "delay": 2,
+  "batch_size": 20,
+  "skip_test": true,
+  "test_email": "",
+  "test_use_html_message": false,
+  "link_url": "",
+  "imap_wait_sec": 10,
+  "smtp_raw": "",
+  "targets_raw": ""
+}
+
